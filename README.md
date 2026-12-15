@@ -177,7 +177,7 @@ If you use this work, please cite it (GitHub's **"Cite this repository"** button
   author = {Kamboj, Rishit and Naik, Farhan},
   year   = {2026},
   note   = {Supervised by Dr. Karnish Nasrin Ahmed Tapadar, Shiv Nadar University},
-  url    = {https://github.com/IOT-snu/brainstorming}
+  url    = {https://github.com/IOT-snu/foa-fleet-orthogonal-adaptation}
 }
 ```
 
