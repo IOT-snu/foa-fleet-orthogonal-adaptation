@@ -1,0 +1,39 @@
+{
+ "version": 2,
+ "run": "drift_control_b2",
+ "devices": 5,
+ "simulate": false,
+ "rules": {
+  "static": {
+   "ms_mean": 4.22909375,
+   "ms_max": 4.501,
+   "ms_per_device": 0.84581875
+  },
+  "auto": {
+   "ms_mean": 4.402358333333334,
+   "ms_max": 4.512,
+   "ms_per_device": 0.8804716666666668
+  },
+  "gate": {
+   "ms_mean": 4.389587499999999,
+   "ms_max": 4.497,
+   "ms_per_device": 0.8779174999999999
+  },
+  "foa": {
+   "ms_mean": 7.81540625,
+   "ms_max": 8.587,
+   "ms_per_device": 1.56308125
+  },
+  "lone": {
+   "ms_mean": 4.452304166666667,
+   "ms_max": 4.558,
+   "ms_per_device": 0.8904608333333334
+  },
+  "foav1": {
+   "ms_mean": 7.7112895833333335,
+   "ms_max": 8.489,
+   "ms_per_device": 1.5422579166666668
+  }
+ },
+ "free_heap_min": 99700.0
+}

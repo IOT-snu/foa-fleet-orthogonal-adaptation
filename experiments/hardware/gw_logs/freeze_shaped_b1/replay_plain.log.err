@@ -1,0 +1,7 @@
+# boards mask 31 (5 boards)
+# warm-up ended (S line 12000)
+# basis fitted (S line 13200)
+# the gateway calibrated in batch (heap); so does the replay
+# detectors calibrated on 200 samples (S line 25141)
+# replayed 141683 P lines, 121144 S lines, 480 learning cycles (calibrated in batch)
+# check against the log: 5285 GW/FOA/GATE lines, 1590 identical to the replay, 3695 differ (largest GW field difference 0.0800)

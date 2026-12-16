@@ -1132,7 +1132,7 @@ our boards are such a fleet.
 
 \subsection{Embedded Validation on Real Boards}\label{sec:hw}
 Three ESP8266 boards ran the rule in C, each with its own detector, exchanging proposals over ESP-NOW in place of gateway memory. \textbf{Cost.} The boards heard both neighbours in 88 to 100\% of cycles; the C code matched Python on 480 recorded cycles and rejected all 23{,}104 tampered frames. The proposal takes 21 to 24\,ms, the FOA step 1.2 to 1.9\,ms,
-signing 0.6\,ms and verifying two frames about 1\,ms: 25\,ms of each 7.8\,s cycle, about 10\,mJ of the 3\,J the board (382 to 391\,mW) draws per cycle (0.3\%). On the ESP32 FOA adds about 22\,KB of flash. These board runs used v1; the C code now implements the final rule and matches it in Python on 1{,}020 recorded cycles; board runs of the final rule on an ESP32 gateway with four ESP8266 devices are planned.
+signing 0.6\,ms and verifying two frames about 1\,ms: 25\,ms of each 7.8\,s cycle, about 10\,mJ of the 3\,J the board (382 to 391\,mW) draws per cycle (0.3\%). On the ESP32 FOA adds about 22\,KB of flash. These board runs used v1; the C code now implements the final rule and matches it in Python on 1{,}020 recorded cycles; board runs of the final rule, with an ESP32 gateway and five ESP8266 devices, are described below; further poisoning runs are in progress.
 
 \textbf{The collapse and the coverage floor.} When all three boards started together, every spread
 shrank to under 2\% of calibration within 20 minutes and false alarms reached about 90\%
@@ -1204,6 +1204,50 @@ CIoTA-style & 19 to 25\% & 25 to 48\% & 100\% \\
 \label{fig:hwattack}
 \end{figure}
 
+\textbf{Final rule on five boards.} An ESP32 gateway ran six rules side by side on five ESP8266 devices: each run is 480 cycles of 10\,s, with a gentle shared drift after the first 10 minutes, all five boards enrolled and no frame dropped. In the first two blocks without an attack (Table~\ref{tab:hwfive}) FOA raised alarms on 0.8\% and 3.8\% of cycles in the last 30 minutes, within 0.1 to 0.4 points of the gate and of the rule without peers, against 3.2\% and 14.9\% for a detector that never adapts. The second block was noisier for every rule (we did not isolate why, and the radio environment was not controlled), with node 0 the worst board (FOA 7.6\%, static 28.1\%); the gentle drift gives peers nothing to correct, so FOA and the peerless rule agree to within the noise, as expected. Running six rules cost the gateway 7.9\,ms per cycle for five devices with FOA in the mix (4.3 to 4.5\,ms for the others), with at least 99.7\,KB of heap free. Replaying the logged telemetry offline reproduced the alarm rates of four rules exactly and those of FOA and the peerless variant to within 0.03 points, differences that come only from float rounding in the logged values.
+
+\textbf{Freeze decoys on the boards.} In two further runs the same drift was accompanied by 27 decoy bursts (270 packets) aimed at node 0 over 9 minutes, the board-level version of the freeze attack. We compare node 0's alarms in the last 30 minutes with the same log after the 270 decoy packets are removed offline (its twin; 265 of 270 in block 2), which is the only valid control because independent runs differ in noise (node 0's alarms in the two attack-free runs were 0.0\% and 7.6\% for FOA). The decoys changed node 0's later alarms by \textbf{0.0 points for all six rules in both blocks} (Table~\ref{tab:hwfreeze}): FOA 1.0\% and 3.2\%, the rule without peers 0.8\% and 3.2\%, static 16.9\% and 14.3\%. During the bursts themselves alarms on node 0 were 23\% (FOA) to 49\% (static) in block 1, the decoys being visible traffic, but none of the rules carried that into the evaluation window. This drift is too gentle to separate the rules, so the board runs confirm that decoys did not hurt FOA on hardware and leave the separation to the simulated runs.
+
+\begin{table}[t]
+\centering
+\caption{Five boards, gentle shared drift: alarms in the last 30 minutes of a run (all boards, no attack), and node 0's alarms in the freeze runs with the decoys against its twin without them}
+\label{tab:hwfive}\label{tab:hwfreeze}
+\scriptsize\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}llcccccc@{}}
+\toprule
+Run & & Static & RTTAD-style & Gate & \textbf{FOA} & Peers ignored & FOA v1 \\
+\midrule
+No attack, block 1 & all boards & 3.2\% & 0.7\% & 0.8\% & \textbf{0.8\%} & 0.7\% & 0.8\% \\
+No attack, block 2 & all boards & 14.9\% & 3.4\% & 3.5\% & \textbf{3.8\%} & 3.4\% & 3.8\% \\
+Freeze, block 1 & node 0, decoys & 16.9\% & 0.8\% & 0.9\% & \textbf{1.0\%} & 0.8\% & 1.0\% \\
+ & node 0, twin & 16.8\% & 0.8\% & 0.9\% & \textbf{1.0\%} & 0.8\% & 1.0\% \\
+Freeze, block 2 & node 0, decoys & 14.3\% & 3.2\% & 3.8\% & \textbf{3.2\%} & 3.2\% & 3.2\% \\
+ & node 0, twin & 14.2\% & 3.2\% & 3.8\% & \textbf{3.2\%} & 3.2\% & 3.2\% \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\textbf{Slow poisoning on the boards.} In one run (young arm, block 1) node 0 played an infected device: 27 minutes after learning it began padding its own telemetry, growing it by 5\,B per minute to 200\,B above its normal 123\,B (the gateway measured +200.2\,B at 5.01\,B per minute), and held that level for an hour. Table~\ref{tab:hwpoison} gives node 0's alarms and the offline probe, which replays the log with extra bytes added to node 0's packets and asks whether the detector still alarms. A rule is compromised when it hides an extra 300\,B per packet. \textbf{FOA kept alarming} (22\% of cycles during the ramp, 100\% through the hold) and \textbf{was not compromised}, whereas the RTTAD-style rule, the gate and FOA v1 adapted to the padding, alarmed on only 1 to 2\% of cycles during the hold and were compromised. FOA does not match the frozen detector throughout: the static detector alarmed on 79\% of cycles during the ramp against FOA's 22\%, so adapting costs a slower start, and both reached 100\% in the hold. FOA without peers was also not compromised (24\% and 100\%), so this run shows the effect of the tethered budgets, which FOA v1 lacks, and does not show a gain from peers. It is one board run of one arm; the other blocks and the older-device arm are in progress.
+
+\begin{table}[t]
+\centering
+\caption{Slow poisoning on node 0 (young arm, block 1): node 0's alarms before the attack, during the ramp and in the hold, and the probe verdict}
+\label{tab:hwpoison}
+\scriptsize\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+Rule & Before & Ramp & Hold & Probe \\
+\midrule
+Static & 1.2\% & 79.1\% & 100\% & not compromised \\
+RTTAD-style & 1.2\% & 1.4\% & 1.2\% & compromised \\
+Gate & 1.2\% & 2.2\% & 1.8\% & compromised \\
+\textbf{FOA} & 1.3\% & 21.8\% & \textbf{100\%} & \textbf{not compromised} \\
+Peers ignored & 1.2\% & 23.7\% & 100\% & not compromised \\
+FOA v1 & 1.3\% & 1.4\% & 1.2\% & compromised \\
+\bottomrule
+\end{tabular}
+\end{table}
+
 \section{Conclusion and Future Work}\label{sec:concl}
 \label{sec:discussion}A detector that keeps learning needs a second witness, and the gateway that already sees every device provides one: change the other devices also see is learned quickly, and change only one device sees at a slow, bounded rate, so the boundary poisoner never won in our runs, while an infected device that holds most of its own traffic can still win with mimicry. All four
 hypotheses held: FOA is compromised in \FOAComp\ of runs against 36 to 43\% for the 2026 update rules and CIoTA, all with the same floor (H1); with the
@@ -1225,7 +1269,7 @@ synthetic; CESNET and UNSW supply real drift, and UNSW real attacks, but the poi
 proved for the centroid detector only (17.1\% and 13.3\% lost with the Isolation Forest and Kitsune, and with the Isolation Forest FOA is no better than the single-device rule); FOA loses a device with large drift of its own; an infected device holding most of its traffic still wins with the core (39\%) and mimicry (70\%) poisoners; decoys cost one device its detection of one attack; the rule can stall a device whose traffic leaves its alarm radius entirely; and no rule follows an abrupt shift that moves all traffic outside the alarm radius. \textbf{Future work:} a live gateway testbed to test poisoning on real devices, exchanging proposals between gateways, and recovery after abrupt fleet-wide change.
 
 \section*{Artifacts and Acknowledgment}
-The simulator, experiments, gateway program, logs and firmware with its equivalence tests are in \texttt{project\_artifacts} (see its \texttt{README.md}). We thank Dr.~Karnish Nasrin Ahmed Tapadar for guidance in CSD457.
+The simulator, experiments, gateway program, logs and firmware with its equivalence tests are in the public repository \url{https://github.com/IOT-snu/foa-fleet-orthogonal-adaptation} (see its \texttt{README.md}). We thank Dr.~Karnish Nasrin Ahmed Tapadar for guidance in CSD457.
 
 
 \bibliographystyle{IEEEtran}

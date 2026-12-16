@@ -1,0 +1,39 @@
+{
+ "version": 2,
+ "run": "freeze_shaped_b2",
+ "devices": 5,
+ "simulate": false,
+ "rules": {
+  "static": {
+   "ms_mean": 4.2080790020790015,
+   "ms_max": 4.535,
+   "ms_per_device": 0.8416158004158003
+  },
+  "auto": {
+   "ms_mean": 4.365646569646569,
+   "ms_max": 4.506,
+   "ms_per_device": 0.8731293139293138
+  },
+  "gate": {
+   "ms_mean": 4.3478108108108104,
+   "ms_max": 4.494,
+   "ms_per_device": 0.8695621621621621
+  },
+  "foa": {
+   "ms_mean": 7.684318087318087,
+   "ms_max": 8.803,
+   "ms_per_device": 1.5368636174636174
+  },
+  "lone": {
+   "ms_mean": 4.411783783783784,
+   "ms_max": 4.553,
+   "ms_per_device": 0.8823567567567568
+  },
+  "foav1": {
+   "ms_mean": 7.5965675675675675,
+   "ms_max": 8.72,
+   "ms_per_device": 1.5193135135135134
+  }
+ },
+ "free_heap_min": 98696.0
+}
