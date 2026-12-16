@@ -1,0 +1,100 @@
+POISON OLD RUNS: WHAT TO DO (poison young blocks 1, 2, 3 are done)
+Gateway ESP32 = COM21.  Node 0 = COM10.
+Each old run takes about 3 hours 35 minutes. Three runs (blocks 1, 2, 3) = about 11 hours.
+
+The difference from young: node 0 must start its attack later (at 6600 seconds
+after boot instead of 3000). That is one extra line in the Arduino IDE.
+Nodes 1, 2, 3, 4 are NOT touched.
+
+
+=== STEP 1: Prepare ===
+1. Make sure the three young zips (poison_b1, poison_b2, poison_b3) are saved and sent.
+2. ESP32 plugged in (COM21), node 0 plugged in (COM10), nodes 1-4 powered.
+3. Close every Serial Monitor window.
+4. Open the Arduino IDE and open  firmware\esp8266_foa\esp8266_foa.ino.
+
+
+=== STEP 2: Change node 0 from young to old ===
+1. Click the tab  foa_config.h  at the top of the editor.
+2. You should already see this line near the top:
+        #define ATTACK_BOARD 1
+   Keep it. Do not delete it.
+3. Click at the END of that line, press Enter, and type this new line:
+        #define ATK_START_S 6600
+4. It must look like this:
+        #include <stdint.h>
+        #include "foa_features.h"
+        #define ATTACK_BOARD 1
+        #define ATK_START_S 6600
+
+        #ifndef NODE_ID
+        #define NODE_ID 0
+5. Check that  #define NODE_ID 0  is still zero.
+6. Press Ctrl+S.
+7. Tools -> Board -> NodeMCU 1.0 (ESP-12E Module).
+8. Tools -> Port -> COM10.
+9. Click the Upload button (round arrow pointing right, top left).
+10. Wait until the bottom black box says "Done uploading".
+    (If it fails: press RST on node 0, click Upload again.)
+
+
+=== STEP 3: Check it worked ===
+1. Tools -> Serial Monitor.
+2. Set the speed (bottom right) to 115200.
+3. Press RST on node 0.
+4. You must see a line starting  ATKCFG,0,start_s=6600 .
+   If you see  start_s=3000  the new line was not saved: go back to Step 2.
+5. CLOSE the Serial Monitor window. (Very important.)
+
+
+=== STEP 4: Poison old, block 1 (about 3 h 35) ===
+1. Open PowerShell and type (change the path if yours is different):
+        cd "C:\Users\HP\OneDrive\Desktop\c coding\brainstorming_hw"
+2. Copy this line, paste it, press Enter:
+        python .\firmware\laptop\gw_experiment.py poison --block 1 --gw-port COM21 --board-port COM10 --boards 5 --arm old
+   (note the last word is  old , not young)
+3. The screen says "ACTION NEEDED NOW". You have 2 minutes.
+   Press RST on the boards one after another:
+        node 0, then node 1, then node 2, then node 3, then node 4.
+4. Wait until the screen says "all 5 boards joined".
+5. Now do NOTHING for about 3 hours 35 minutes:
+        - do not touch the boards
+        - do not open any Serial Monitor
+        - do not close PowerShell
+        - do not let the laptop sleep
+6. When you see  "Done. Everything is in logs\poison_old_b1"  it is finished.
+7. Open the folder  logs , right-click  poison_old_b1 -> Send to -> Compressed (zipped) folder.
+   Send that zip to Rishit.
+
+
+=== STEP 5: Poison old, block 2 ===
+No flashing. Paste this in PowerShell and press Enter:
+        python .\firmware\laptop\gw_experiment.py poison --block 2 --gw-port COM21 --board-port COM10 --boards 5 --arm old
+Press RST on all 5 boards when it asks (node 0, 1, 2, 3, 4). Wait for "Done".
+Zip  logs\poison_old_b2  and send it.
+
+
+=== STEP 6: Poison old, block 3 ===
+        python .\firmware\laptop\gw_experiment.py poison --block 3 --gw-port COM21 --board-port COM10 --boards 5 --arm old
+Press RST on all 5 boards when it asks. Wait for "Done".
+Zip  logs\poison_old_b3  and send it.
+
+
+=== STEP 7: Put node 0 back to normal (do not forget) ===
+1. Arduino IDE -> tab  foa_config.h.
+2. Delete BOTH lines:
+        #define ATTACK_BOARD 1
+        #define ATK_START_S 6600
+3. Keep  #define NODE_ID 0.
+4. Ctrl+S.
+5. Tools -> Port -> COM10, then click Upload. Wait for "Done uploading".
+6. Tools -> Serial Monitor (115200), press RST on node 0. You must NOT see any ATKCFG line.
+7. Close the Serial Monitor.
+
+
+=== If something goes wrong ===
+- "unrecognized arguments": you typed "-- boards" with a space. It must be  --boards 5.
+- "folder already exists": that block already ran. Do not reuse it; ask Rishit.
+- "could not open port": a Serial Monitor is still open. Close it, unplug and replug the cable.
+- A board did not join in the 2 minutes: press its RST again.
+- Run stopped in the middle: keep the logs folder, send it with the time, run that block again from the start.

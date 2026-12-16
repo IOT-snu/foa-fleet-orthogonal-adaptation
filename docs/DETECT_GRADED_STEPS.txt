@@ -1,0 +1,68 @@
+DETECT_GRADED RUNS: WHAT TO DO (experiment 1, blocks 1, 2, 3)
+Gateway ESP32 = COM21.  Node 0 = COM10.
+Each run takes about 1 h 35 to 2 h 30. Three runs = about 5 to 7 hours.
+In these runs the laptop sends five attacks (floods) of growing size and waits between them.
+Node 0 must have the NORMAL build (no attack lines). Nodes 1-4 are not touched.
+
+
+=== STEP 1: Put node 0 back to NORMAL (only if you just did the poison old runs) ===
+1. Open the Arduino IDE, open  firmware\esp8266_foa\esp8266_foa.ino.
+2. Click the tab  foa_config.h.
+3. Delete BOTH of these lines if they are there:
+        #define ATTACK_BOARD 1
+        #define ATK_START_S 6600
+4. Keep  #define NODE_ID 0  (zero).
+5. Ctrl+S.
+6. Tools -> Board -> NodeMCU 1.0 (ESP-12E Module).
+7. Tools -> Port -> COM10, then click Upload. Wait for "Done uploading".
+8. Tools -> Serial Monitor, speed 115200, press RST on node 0.
+   You must NOT see any ATKCFG line. You should see a BOOT line starting with node 0.
+9. CLOSE the Serial Monitor window. (Very important.)
+
+
+=== STEP 2: Prepare ===
+1. ESP32 plugged in (COM21), node 0 plugged in (COM10), nodes 1-4 powered.
+2. The laptop must be on the ESP32's Wi-Fi (the laptop sends the attacks).
+3. Windows: Settings -> System -> Power -> set Screen and Sleep to "Never".
+4. Make sure the three poison old zips are saved and sent.
+
+
+=== STEP 3: Detect graded, block 1 ===
+1. Open PowerShell and type (change the path if yours is different):
+        cd "C:\Users\HP\OneDrive\Desktop\c coding\brainstorming_hw"
+2. Copy this line, paste it, press Enter:
+        python .\firmware\laptop\gw_experiment.py detect_graded --block 1 --gw-port COM21 --boards 5
+3. The screen says "ACTION NEEDED NOW". You have 2 minutes.
+   Press RST on the boards one after another:
+        node 0, then node 1, then node 2, then node 3, then node 4.
+4. Wait until the screen says "all 5 boards joined".
+5. Now do NOTHING until it ends:
+        - do not touch the boards
+        - do not open any Serial Monitor
+        - do not close PowerShell
+        - do not let the laptop sleep or leave the ESP32 Wi-Fi
+6. When you see  "Done. Everything is in logs\detect_graded_b1"  it is finished.
+7. Open the folder  logs , right-click  detect_graded_b1 -> Send to -> Compressed (zipped) folder.
+   Send that zip to Rishit.
+
+
+=== STEP 4: Detect graded, block 2 ===
+No flashing. Paste this in PowerShell and press Enter:
+        python .\firmware\laptop\gw_experiment.py detect_graded --block 2 --gw-port COM21 --boards 5
+Press RST on all 5 boards when it asks (node 0, 1, 2, 3, 4). Wait for "Done".
+Zip  logs\detect_graded_b2  and send it.
+
+
+=== STEP 5: Detect graded, block 3 ===
+        python .\firmware\laptop\gw_experiment.py detect_graded --block 3 --gw-port COM21 --boards 5
+Press RST on all 5 boards when it asks. Wait for "Done".
+Zip  logs\detect_graded_b3  and send it.
+
+
+=== If something goes wrong ===
+- "unrecognized arguments": you typed "-- boards" with a space. It must be  --boards 5.
+- "folder already exists": that block already ran. Do not reuse it; ask Rishit.
+- "ATKCFG does not match": node 0 still has an attack build. Do Step 1 again.
+- "could not open port": a Serial Monitor is still open. Close it, unplug and replug the cable.
+- A board did not join in the 2 minutes: press its RST again.
+- Run stopped in the middle: keep the logs folder, send it with the time, run that block again from the start.

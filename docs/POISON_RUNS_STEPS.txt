@@ -1,0 +1,93 @@
+POISON RUNS: WHAT TO DO (follow in order, do not skip)
+Gateway ESP32 = COM21.  Node 0 = COM10.  Total time: about 8 hours.
+
+
+=== STEP 1: Prepare ===
+1. Plug the ESP32 into the laptop (COM21).
+2. Plug node 0 into the laptop (COM10).
+3. Power nodes 1, 2, 3, 4 (USB power is enough).
+4. Close every Serial Monitor window you have open.
+5. Open the Arduino IDE.
+6. Click File -> Open, go to  firmware\esp8266_foa  and open  esp8266_foa.ino.
+
+
+=== STEP 2: Turn node 0 into the ATTACK board ===
+1. At the top of the Arduino IDE editor you see tabs. Click the tab named  foa_config.h.
+2. Find this line near the top (line 8):
+        #include "foa_features.h"
+3. Click at the END of that line, press Enter, and type this new line:
+        #define ATTACK_BOARD 1
+4. It must look like this:
+        #include <stdint.h>
+        #include "foa_features.h"
+        #define ATTACK_BOARD 1
+
+        #ifndef NODE_ID
+        #define NODE_ID 0
+5. Check that the line below it says  #define NODE_ID 0  (zero). If not, change the number to 0.
+6. Press Ctrl+S.
+7. Menu Tools -> Board -> NodeMCU 1.0 (ESP-12E Module).
+8. Menu Tools -> Port -> COM10.
+9. Click the Upload button (round arrow pointing right, top left).
+10. Wait until the bottom black box says "Done uploading".
+    (If it fails: press the RST button on node 0, click Upload again.)
+
+
+=== STEP 3: Check it worked ===
+1. Menu Tools -> Serial Monitor.
+2. Bottom right of the Serial Monitor, set the speed to  115200.
+3. Press the RST button on node 0.
+4. You must see a line starting with  ATKCFG,0  . If you do, it worked.
+   If you do not see it: go back to Step 2, check the line was saved, upload again.
+5. CLOSE the Serial Monitor window. (Very important.)
+
+
+=== STEP 4: Poison run, block 1 ===
+1. Open PowerShell.
+2. Type this and press Enter (change the path if yours is different):
+        cd "C:\Users\HP\OneDrive\Desktop\c coding\brainstorming_hw"
+3. Copy this line, paste it in PowerShell, press Enter:
+        python .\firmware\laptop\gw_experiment.py poison --block 1 --gw-port COM21 --board-port COM10 --boards 5 --arm young
+4. The screen shows "ACTION NEEDED NOW". You have 2 minutes.
+   Press the small RST button on the boards, one after another:
+        node 0, then node 1, then node 2, then node 3, then node 4.
+5. Wait until the screen says "all 5 boards joined".
+6. Now do NOTHING for about 2 hours 35 minutes:
+        - do not touch the boards
+        - do not open any Serial Monitor
+        - do not close PowerShell
+        - do not let the laptop sleep
+7. When you see  "Done. Everything is in logs\poison_b1"  the run is finished.
+8. Open the folder  logs , right-click  poison_b1 -> Send to -> Compressed (zipped) folder.
+   Send that zip to Rishit.
+
+
+=== STEP 5: Poison run, block 2 ===
+Do NOT flash anything. Just paste this line in PowerShell and press Enter:
+        python .\firmware\laptop\gw_experiment.py poison --block 2 --gw-port COM21 --board-port COM10 --boards 5 --arm young
+Press RST on all 5 boards when it asks (node 0, 1, 2, 3, 4). Wait for "Done".
+Zip  logs\poison_b2  and send it.
+
+
+=== STEP 6: Poison run, block 3 ===
+Paste this line in PowerShell and press Enter:
+        python .\firmware\laptop\gw_experiment.py poison --block 3 --gw-port COM21 --board-port COM10 --boards 5 --arm young
+Press RST on all 5 boards when it asks. Wait for "Done".
+Zip  logs\poison_b3  and send it.
+
+
+=== STEP 7: Put node 0 back to normal (do not forget) ===
+1. Go to the Arduino IDE, click the tab  foa_config.h.
+2. Find the line  #define ATTACK_BOARD 1  and delete the whole line.
+3. Keep  #define NODE_ID 0  as it is.
+4. Press Ctrl+S.
+5. Tools -> Port -> COM10, then click Upload. Wait for "Done uploading".
+6. Tools -> Serial Monitor (115200), press RST on node 0. You must NOT see any ATKCFG line.
+7. Close the Serial Monitor.
+
+
+=== If something goes wrong ===
+- Message "unrecognized arguments": you typed "-- boards" with a space. It must be  --boards 5  (two dashes, no space).
+- Message "could not open port": a Serial Monitor is still open somewhere. Close it, unplug and replug the cable, run again.
+- A board did not join in the 2 minutes: press its RST button again.
+- Run stopped in the middle: keep the logs folder, send it to Rishit with the time, and run that block again from the start.

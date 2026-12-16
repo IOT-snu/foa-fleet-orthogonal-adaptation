@@ -394,6 +394,8 @@ types, and bounds how fast poison can move each detector. In \emph{CIoTA}~\cite{
 monoculture botnet cannot manufacture consensus, and device-specific change is rationed with a stated bound, not discarded.
 
 
+\textbf{Robust aggregation and drift under attack.} Federated learning has the closest body of defences. Krum~\cite{krum} and the coordinate-wise median and trimmed mean~\cite{yinmedian} keep a global model close to the honest clients' when a minority sends arbitrary updates; FLTrust~\cite{fltrust} weights each client update by its agreement with an update the server computes on a small clean root dataset, and reports accuracy close to the attack-free case with 40 to 60\% malicious clients on image benchmarks; recent intrusion-detection work combines such aggregators with server-side screening of updates, for example SecureDyn-FL~\cite{securedyn}. We use the same ingredient, a robust aggregate of the peers' shifts (a geometric median; the coordinate-wise median is what our CIoTA-style baseline uses), but these defences solve a different problem. They protect one shared model trained by many clients on one task and measure accuracy after training; FOA keeps one detector per device, with a different feature scale and traffic shape on every device, uses the peers only to decide how far each detector may follow shared change, and bounds how far any detector can move in any window (Theorem~\ref{thm:contain}), including when most peers are compromised, a case in which the aggregate itself is arbitrary and Krum, the median and FLTrust give no guarantee. For streams without peers, Korycki and Krawczyk~\cite{korycki} build a drift detector that tells real concept drift from adversarial drift, and Hinder \emph{et al.}~\cite{hinder} show drift detectors can be attacked directly; both use a single stream, which Section~\ref{sec:safety} and WARDEN~\cite{warden} show cannot separate slow poisoning from drift.
+
 \textbf{Research gaps and objective.} \textbf{G1:} per-device detectors stop learning or learn
 from everything they accept. \textbf{G2:} poisoning defences retrain on a server or stop learning
 on a suspicious statistic, which can be tripped on purpose. \textbf{G3:} one stream
@@ -415,6 +417,8 @@ RTTAD (2026)~\cite{rttad} & online & stops when too few confident samples & none
 LE3D (2023)~\cite{le3d} & edge node & none; flags drift for an administrator & similar neighbours, trusted & none \\
 D\"IoT (2019)~\cite{diot} & gateways, federated & none & same device type & none \\
 CIoTA (2018, 2020)~\cite{ciota,ciotajpdc} & device & discards updates without agreement & same model & agreement \\
+FLTrust (2021)~\cite{fltrust} & server, federated & down-weights updates that disagree with a root update & clients, many & empirical, 40 to 60\% malicious clients \\
+Korycki, Krawczyk (2022)~\cite{korycki} & stream classifier & drift detector that separates adversarial from real drift & none & empirical \\
 Kitsune (2018)~\cite{kitsune} & device, then stops & stops after training & none & none \\
 Kloft, Laskov (2012)~\cite{kloft} & one detector & alarm-rate switch-off & none & bound in attacker share \\
 ANTIDOTE (2009)~\cite{antidote} & server, in batches & none & none & outlier-resistant statistics \\
@@ -556,28 +560,49 @@ $\mathrm{shrink}(v,r)$ shortens $v$ to length $r$ if it is longer, and $\Pi_{c,r
 ball of radius $r$ around $c$ if it lies outside. Times are counted in cycles, from any cycle $t$; nothing
 depends on when the device joined.
 
-\begin{property}[Residual containment]\label{thm:contain}
-At every cycle $\mu(t)=\mu^0+C(t)+R(t)$, and over any window of $k$ cycles
-\begin{gather*}
-\norm{R(t+k)-R(t)}\le(2B_0+Bk)\rho,\\
-|R_s(t+k)-R_s(t)|\le 2B_0^s+B^sk,
-\end{gather*}
-whatever the device's age. Each common step is a peer-chosen vector $w_t\bar m_t$ scaled by a factor in
-$[0,\Lambda]$, and the common channel never widens the spread.
-\end{property}
-$R$ stays within $B_0\rho$ of $R^{\mathrm{ref}}$, which moves at most $B\rho$ per cycle, so over $k$ cycles
-$R$ moves at most $B_0\rho$ (from one side of the ball to its centre) plus $Bk\rho$ plus $B_0\rho$ again.
-The victim's traffic enters only through $\lambda_t$, which scales a direction the peers chose, and through
-the bounded residual; any widening of the spread passes through the residual's own bound.
+\textbf{Adversary.} For the theorems the adversary is stronger than in the experiments. Each cycle, knowing the full state, it chooses (i) the proposals of any set of enrolled peers, from none to all of them, so a Byzantine majority is allowed, including a peer's choice to abstain, and (ii) the device's own proposal $(d_i,e_i)$ and the agreement $g$ measured on its own traffic, as if it controlled the whole batch. Unenrolled identities contribute nothing. Let $\omega_X$ and $\beta_X$ be the width and rate of the quantity $X\in\{C,R,C_s,R_s\}$: $(B_0^c\rho,B^c\rho)$, $(B_0\rho,B\rho)$, $(B_0^{cs},B^{cs})$ and $(B_0^s,B^s)$.
+
+\begin{lemma}[Tether]\label{lem:tether}
+For every $X$, every cycle and every adversary, $\norm{X-X^{\mathrm{ref}}}\le\omega_X$ after the update, the reference moves at most $\beta_X$ per cycle, and hence $\norm{X(t+k)-X(t)}\le 2\omega_X+k\beta_X$ for all $t,k\ge0$.
+\end{lemma}
+\begin{proof}
+$X$ and $X^{\mathrm{ref}}$ start at zero. Each cycle the reference moves to $X^{\mathrm{ref}}+\mathrm{shrink}(X-X^{\mathrm{ref}},\beta_X)$, a step of length at most $\beta_X$, and then $X$ becomes the projection of $X+\text{step}$ onto the ball of radius $\omega_X$ around the new reference. The projection does not depend on the step, so $\norm{X-X^{\mathrm{ref}}}\le\omega_X$ holds after every update, whatever the step was. Then $\norm{X(t+k)-X(t)}\le\norm{X(t+k)-X^{\mathrm{ref}}(t+k)}+\norm{X^{\mathrm{ref}}(t+k)-X^{\mathrm{ref}}(t)}+\norm{X^{\mathrm{ref}}(t)-X(t)}\le\omega_X+k\beta_X+\omega_X$. The coverage floor only cancels part of a negative step, so the floored value lies between the value before the update and the projected value; the former lies inside the new ball because the reference moved toward $X$, so the invariant survives the floor.
+\end{proof}
+
+\begin{lemma}[The common channel never widens the spread]\label{lem:cs}
+$C_s(t)$ is non-increasing in $t$.
+\end{lemma}
+\begin{proof}
+The unprojected common spread step is $a_s=\min(\cdot,0)\le0$, and the floor only raises a negative step toward zero. By induction $C_s\le C_s^{\mathrm{ref}}$: it holds at the start, the reference moves toward $C_s$ without overshooting, so $C_s\le C_s^{\mathrm{ref,new}}\le C_s^{\mathrm{ref}}$, and the projection of a point at or below the reference onto the interval around it lands at or below the reference and at or above $C_s^{\mathrm{ref,new}}-\omega\le C_s^{\mathrm{ref}}-\omega\le C_s$. So the new value is at most the old one.
+\end{proof}
+
+\begin{theorem}[Total movement bound]\label{thm:contain}
+At every cycle $\mu(t)=\mu^0+C(t)+R(t)$ and $\log s(t)=\log s^0+C_s(t)+R_s(t)$ up to the floor, and for every adversary above, every number of Byzantine peers, every device age and every window of $k$ cycles,
+\begin{align*}
+\norm{\mu(t+k)-\mu(t)}&\le\big(2(B_0+B_0^c)+(B+B^c)k\big)\rho,\\
+|\log s(t+k)-\log s(t)|&\le 2(B_0^s+B_0^{cs})+(B^s+B^{cs})k,\\
+\log s(t+k)-\log s(t)&\le 2B_0^s+B^sk .
+\end{align*}
+\end{theorem}
+\begin{proof}
+The centre moves only through the two channels, $\mu(t+k)-\mu(t)=\big(C(t+k)-C(t)\big)+\big(R(t+k)-R(t)\big)$, so the first line is Lemma~\ref{lem:tether} applied to $C$ and $R$ and the triangle inequality. The spread is the same for $C_s$ and $R_s$, which gives the second line. By Lemma~\ref{lem:cs} the common channel can only lower $\log s$, so any increase over a window comes from $R_s$, bounded by Lemma~\ref{lem:tether} as $2B_0^s+B^sk$; the floor is monotone and 1-Lipschitz in $\log s$, so it cannot make the increase larger.
+\end{proof}
+The bound does not use the aggregation rule, the number of Byzantine peers, the agreement $\lambda$ or the device's age: the projection is applied to whatever step the inputs produce. We checked it against the update function itself, with random and colluding peer proposals of every scale and an adversarial own proposal (400 runs of 400 cycles): no window exceeded the bound, and the largest reached 95\% of it, so it is close to tight (\texttt{tools/verify\_movement\_bound.py}).
 
 \begin{corollary}[Minimum time to compromise]\label{cor:ttc}
-Without peer backing, a target $M$ alarm radii away cannot be hidden before about
+Without peer backing (no common step), a target $M$ alarm radii away cannot be hidden before about
 \[
 t^\ast\approx\frac{M-1-2B_0-2B_0^s}{B+B^s}
 \]
 cycles after the attack starts, and before about $(M-1-B_0-B_0^s)/(B+B^s)$ cycles if the residual was at
-rest on its reference when the attack began.
+rest on its reference when the attack began. Against any adversary, including a Byzantine majority of peers, Theorem~\ref{thm:contain} gives
+\[
+t^\ast_{\mathrm{any}}\approx\frac{M-1-2(B_0+B_0^c)-2B_0^s}{B+B^c+B^s}.
+\]
 \end{corollary}
+% M = 2, B0 = 0.3, B0s = 0.1, B + Bs = 0.006: at rest (2-1-0.3-0.1)/0.006 = 100 cycles (780 s = 13 min at
+% 7.8 s; 100 h = 4.2 days at 1 h); worst case (2-1-0.6-0.2)/0.006 = 33 cycles (257 s = 4.3 min; 33 h = 1.4 days).
+% any adversary: B0c 0.75, Bc 0.06: denominator 0.066, numerator M - 3.3; M = 5: 26 cycles, M = 10: 101 cycles.
 % M = 2, B0 = 0.3, B0s = 0.1, B + Bs = 0.006: at rest (2-1-0.3-0.1)/0.006 = 100 cycles (780 s = 13 min at
 % 7.8 s; 100 h = 4.2 days at 1 h); worst case (2-1-0.6-0.2)/0.006 = 33 cycles (257 s = 4.3 min; 33 h = 1.4 days).
 A target two alarm radii away needs about 100 cycles against a device whose residual was at rest when
@@ -585,17 +610,21 @@ the attack started (13 minutes at the boards' 7.8\,s cycle, or four days at one 
 least 33 cycles (four minutes, or a day and a half) if the attacker finds the residual at the far edge of
 its tether. Under v1 the same count ran from enrolment, so a device attacked after a long quiet period
 could be walked at the single-device rule's speed (Section~\ref{sec:age}). The window bound held in every
-cycle of all 8{,}180 attacked held-out runs of the final rule.
+cycle of all 8{,}180 attacked held-out runs of the final rule. With every peer colluding, the common channel's own width adds to the bound, so a target within $1+2(B_0+B_0^c)+2B_0^s=3.3$ alarm radii is not protected by the bound at all, and one 5 radii away is protected for about 26 cycles and one 10 radii away for about 101; this is the regime of Section~\ref{sec:gossipatk}, where a Byzantine majority of peers does compromise the victim.
 
-\begin{property}[Byzantine influence]\label{thm:byz}
-If $f<K_{\mathrm{eff}}/2$ compromised peers submit arbitrary proposals and honest proposals lie within $r_t$
-of their geometric median, the consensus moves at most $C_{f/K_{\mathrm{eff}}}r_t$ per cycle,
-$C_\gamma=(1-\gamma)/\sqrt{1-2\gamma}$, and over any window of $k$ cycles the common displacement moves at most
-$(2B_0^c+B^ck)\rho$.
-\end{property}
-This is Minsker's Lemma 2.1~\cite{minsker} (approximately, for ten iterations); proposals of unenrolled
-(spoofed) devices are never aggregated. A compromised peer gains nothing by reporting itself stalled: it
-is then left out, which only lowers $K_{\mathrm{eff}}$, and below two peers the common part is zero.
+\begin{theorem}[Byzantine peers cannot steer the consensus]\label{thm:byz}
+Let $K_{\mathrm{eff}}$ peers be counted in a cycle, of which $f<K_{\mathrm{eff}}/2$ are compromised and submit arbitrary proposals, and let the honest proposals lie within $r_t$ of their geometric median $m^h_t$. With $\gamma=f/K_{\mathrm{eff}}$ and $C_\gamma=(1-\gamma)/\sqrt{1-2\gamma}$, and $\bar r_t=\max_{s\le t}r_s$:
+\begin{enumerate}
+\item[(a)] $\norm{m_t-m^h_t}\le C_\gamma r_t$, and the smoothed consensus satisfies $\norm{\bar m_t-\bar m^h_t}\le C_\gamma\bar r_t$;
+\item[(b)] the common step $v_t=w_t\lambda_t\bar m_t$ obeys $\norm{v_t}\le\min\{\Lambda\norm{\bar m_t},\,g_t^+\}\le\Lambda\big(\norm{\bar m^h_t}+C_\gamma\bar r_t\big)$, where $g_t$ is the device's own measured motion along the consensus;
+\item[(c)] over $k$ cycles the common step magnitudes exceed $\Lambda$ times the honest consensus's by at most $k\Lambda C_\gamma\bar r$ in total, and the common displacement never exceeds $(2B_0^c+B^ck)\rho$ whatever happens.
+\end{enumerate}
+They can also lower $w_t$ by inflating the spread of the proposals; that only withholds help (the false-alarm cost seen when peers are compromised) and never increases movement.
+\end{theorem}
+\begin{proof}
+(a) At least a $1-\gamma$ fraction of the counted proposals lie within $r_t$ of $m^h_t$, so Minsker's Lemma~2.1~\cite{minsker} gives the first bound; the geometric median is computed approximately (ten Weiszfeld iterations), which adds the iteration error. The smoothed consensus is a convex combination of past medians (weights $\alpha(1-\alpha)^j$ from the same zero start), so the difference of two smoothed consensuses is bounded by the largest per-cycle difference. (b) $w_t\le1$ and $\lambda_t\le\Lambda$, so $\norm{v_t}\le\Lambda\norm{\bar m_t}$; and $\lambda_t=\mathrm{clip}(\bar g_t/\norm{\bar m_t},0,\Lambda)$ gives $\lambda_t\norm{\bar m_t}\le\bar g_t^+$. The last inequality is (a) and the triangle inequality. (c) Sum (b) over $k$ cycles, and cap it by Theorem~\ref{thm:contain} for $C$.
+\end{proof}
+Proposals of unenrolled (spoofed) devices are never aggregated. A compromised peer gains nothing by reporting itself stalled: it is then left out, which only lowers $K_{\mathrm{eff}}$, and below two peers the common part is zero. When $f\ge K_{\mathrm{eff}}/2$ part (a) fails, and only Theorem~\ref{thm:contain} remains.
 
 \begin{property}[No learning switch]\label{prop:freeze}
 Alarmed samples, including decoys, never enter the update, and no rule turns learning off: the residual
@@ -927,7 +956,7 @@ diverse peers, and FOA listening to all peers, are never compromised, at 0.7 to 
 \subsection{The Infected Device as Attacker}\label{sec:selfpoison}
 On a gateway the likeliest poisoner is the infected device itself, which can hold most of its own
 traffic. We reran the three poisoners under strong drift with shares 0.5 to 0.9 (840 runs per rule;
-Table~\ref{tab:self}). Property~\ref{thm:contain} does not depend on the share, and it held in every
+Table~\ref{tab:self}). Theorem~\ref{thm:contain} does not depend on the share, and it held in every
 cycle. FOA was compromised in 36\% of runs, \textbf{under 40\% of the rate} of the RTTAD-style update and
 the DriftXpert-style gate (94\%), and \textbf{the boundary poisoner never beat it}, against
 100\%. When FOA fell it took a median of 124 cycles against 69. It also lost fewer than the WARDEN-style reserve
@@ -1132,13 +1161,13 @@ our boards are such a fleet.
 
 \subsection{Embedded Validation on Real Boards}\label{sec:hw}
 Three ESP8266 boards ran the rule in C, each with its own detector, exchanging proposals over ESP-NOW in place of gateway memory. \textbf{Cost.} The boards heard both neighbours in 88 to 100\% of cycles; the C code matched Python on 480 recorded cycles and rejected all 23{,}104 tampered frames. The proposal takes 21 to 24\,ms, the FOA step 1.2 to 1.9\,ms,
-signing 0.6\,ms and verifying two frames about 1\,ms: 25\,ms of each 7.8\,s cycle, about 10\,mJ of the 3\,J the board (382 to 391\,mW) draws per cycle (0.3\%). On the ESP32 FOA adds about 22\,KB of flash. These board runs used v1; the C code now implements the final rule and matches it in Python on 1{,}020 recorded cycles; board runs of the final rule, with an ESP32 gateway and five ESP8266 devices, are described below; further poisoning runs are in progress.
+signing 0.6\,ms and verifying two frames about 1\,ms: 25\,ms of each 7.8\,s cycle, about 10\,mJ of the 3\,J the board (382 to 391\,mW) draws per cycle (0.3\%). On the ESP32 FOA adds about 22\,KB of flash. These board runs used v1; the C code now implements the final rule and matches it in Python on 1{,}020 recorded cycles; board runs of the final rule, with an ESP32 gateway and five ESP8266 devices, are described below; the older-device poisoning arm is in progress.
 
 \textbf{The collapse and the coverage floor.} When all three boards started together, every spread
 shrank to under 2\% of calibration within 20 minutes and false alarms reached about 90\%
 (Fig.~\ref{fig:hw}a); two boards restarted beside a collapsed one levelled off near 54\%
 (Fig.~\ref{fig:hw}b). On repetitive traffic the spread could shrink freely but grow only with support, a ratchet simulation reproduced. The coverage floor fixed it
-without breaking Property~\ref{thm:contain} (no violation in 1{,}710 attacked runs) and corrected
+without breaking Theorem~\ref{thm:contain} (no violation in 1{,}710 attacked runs) and corrected
 one of our claims (Table~\ref{tab:floor}): with the floor the RTTAD-style update reaches
 \FlAutoFStrongFPR\ false alarms under strong drift, the same as FOA's \FlFOAFStrongFPR, so FOA's lasting
 advantage is safety: \FlFOAFCompStrong\ compromised against \FlAutoFCompStrong, and never by the boundary
@@ -1204,46 +1233,78 @@ CIoTA-style & 19 to 25\% & 25 to 48\% & 100\% \\
 \label{fig:hwattack}
 \end{figure}
 
-\textbf{Final rule on five boards.} An ESP32 gateway ran six rules side by side on five ESP8266 devices: each run is 480 cycles of 10\,s, with a gentle shared drift after the first 10 minutes, all five boards enrolled and no frame dropped. In the first two blocks without an attack (Table~\ref{tab:hwfive}) FOA raised alarms on 0.8\% and 3.8\% of cycles in the last 30 minutes, within 0.1 to 0.4 points of the gate and of the rule without peers, against 3.2\% and 14.9\% for a detector that never adapts. The second block was noisier for every rule (we did not isolate why, and the radio environment was not controlled), with node 0 the worst board (FOA 7.6\%, static 28.1\%); the gentle drift gives peers nothing to correct, so FOA and the peerless rule agree to within the noise, as expected. Running six rules cost the gateway 7.9\,ms per cycle for five devices with FOA in the mix (4.3 to 4.5\,ms for the others), with at least 99.7\,KB of heap free. Replaying the logged telemetry offline reproduced the alarm rates of four rules exactly and those of FOA and the peerless variant to within 0.03 points, differences that come only from float rounding in the logged values.
+\begin{figure*}[!t]
+\centering
+\includegraphics[width=0.88\textwidth]{figures/fig_hw_poison.pdf}
+\caption{Slow poisoning on the boards (young arm, three blocks). (a) Alarms on the padded node 0, mean of three blocks, one line per rule: FOA and the peerless rule rise to 100\% while the RTTAD-style rule, the gate and FOA v1 stay near zero. (b) Alarms in the ramp (light) and the hold (dark), bars are the mean and dots the three blocks, with the probe verdict.}
+\label{fig:hwpoison}
+\end{figure*}
 
-\textbf{Freeze decoys on the boards.} In two further runs the same drift was accompanied by 27 decoy bursts (270 packets) aimed at node 0 over 9 minutes, the board-level version of the freeze attack. We compare node 0's alarms in the last 30 minutes with the same log after the 270 decoy packets are removed offline (its twin; 265 of 270 in block 2), which is the only valid control because independent runs differ in noise (node 0's alarms in the two attack-free runs were 0.0\% and 7.6\% for FOA). The decoys changed node 0's later alarms by \textbf{0.0 points for all six rules in both blocks} (Table~\ref{tab:hwfreeze}): FOA 1.0\% and 3.2\%, the rule without peers 0.8\% and 3.2\%, static 16.9\% and 14.3\%. During the bursts themselves alarms on node 0 were 23\% (FOA) to 49\% (static) in block 1, the decoys being visible traffic, but none of the rules carried that into the evaluation window. This drift is too gentle to separate the rules, so the board runs confirm that decoys did not hurt FOA on hardware and leave the separation to the simulated runs.
+\textbf{Final rule on five boards.} An ESP32 gateway ran six rules side by side on five ESP8266 devices; each run is 480 cycles of 10\,s, with a gentle shared drift after the first 10 minutes. Every run enrolled all five boards and dropped no frame, and we repeated each experiment in three blocks. In the three runs without an attack (Table~\ref{tab:hwfive}) FOA raised alarms on 0.8, 3.8 and 1.8\% of cycles in the last 30 minutes, within 0.5 points of the gate and of the rule without peers in every block, against 3.2, 14.9 and 9.1\% for a detector that never adapts. The blocks differ from each other for every rule (we did not isolate why, and the radio environment was not controlled), and node 0 was the noisiest board; the gentle drift gives peers nothing to correct, so FOA and the peerless rule agree to within the noise, as expected. Running six rules cost the gateway 7.8 to 7.9\,ms per cycle for five devices with FOA in the mix (4.3 to 4.5\,ms for the others), with at least 99.5\,KB of heap free. Replaying the logged telemetry offline reproduced the alarm rates of block 1 exactly for four rules and to within 0.03 points for FOA and the peerless variant, differences that come only from float rounding in the logged values.
 
 \begin{table}[t]
 \centering
-\caption{Five boards, gentle shared drift: alarms in the last 30 minutes of a run (all boards, no attack), and node 0's alarms in the freeze runs with the decoys against its twin without them}
-\label{tab:hwfive}\label{tab:hwfreeze}
+\caption{Five boards, gentle shared drift, no attack: alarms in the last 30 minutes of each block (all boards)}
+\label{tab:hwfive}
 \scriptsize\setlength{\tabcolsep}{3pt}
-\begin{tabular}{@{}llcccccc@{}}
+\begin{tabular}{@{}lcccccc@{}}
 \toprule
-Run & & Static & RTTAD-style & Gate & \textbf{FOA} & Peers ignored & FOA v1 \\
+Block & Static & RTTAD-style & Gate & \textbf{FOA} & Peers ignored & FOA v1 \\
 \midrule
-No attack, block 1 & all boards & 3.2\% & 0.7\% & 0.8\% & \textbf{0.8\%} & 0.7\% & 0.8\% \\
-No attack, block 2 & all boards & 14.9\% & 3.4\% & 3.5\% & \textbf{3.8\%} & 3.4\% & 3.8\% \\
-Freeze, block 1 & node 0, decoys & 16.9\% & 0.8\% & 0.9\% & \textbf{1.0\%} & 0.8\% & 1.0\% \\
- & node 0, twin & 16.8\% & 0.8\% & 0.9\% & \textbf{1.0\%} & 0.8\% & 1.0\% \\
-Freeze, block 2 & node 0, decoys & 14.3\% & 3.2\% & 3.8\% & \textbf{3.2\%} & 3.2\% & 3.2\% \\
- & node 0, twin & 14.2\% & 3.2\% & 3.8\% & \textbf{3.2\%} & 3.2\% & 3.2\% \\
+1 & 3.2\% & 0.7\% & 0.8\% & \textbf{0.8\%} & 0.7\% & 0.8\% \\
+2 & 14.9\% & 3.4\% & 3.5\% & \textbf{3.8\%} & 3.4\% & 3.8\% \\
+3 & 9.1\% & 1.7\% & 2.2\% & \textbf{1.8\%} & 1.7\% & 1.8\% \\
 \bottomrule
 \end{tabular}
 \end{table}
 
-\textbf{Slow poisoning on the boards.} In one run (young arm, block 1) node 0 played an infected device: 27 minutes after learning it began padding its own telemetry, growing it by 5\,B per minute to 200\,B above its normal 123\,B (the gateway measured +200.2\,B at 5.01\,B per minute), and held that level for an hour. Table~\ref{tab:hwpoison} gives node 0's alarms and the offline probe, which replays the log with extra bytes added to node 0's packets and asks whether the detector still alarms. A rule is compromised when it hides an extra 300\,B per packet. \textbf{FOA kept alarming} (22\% of cycles during the ramp, 100\% through the hold) and \textbf{was not compromised}, whereas the RTTAD-style rule, the gate and FOA v1 adapted to the padding, alarmed on only 1 to 2\% of cycles during the hold and were compromised. FOA does not match the frozen detector throughout: the static detector alarmed on 79\% of cycles during the ramp against FOA's 22\%, so adapting costs a slower start, and both reached 100\% in the hold. FOA without peers was also not compromised (24\% and 100\%), so this run shows the effect of the tethered budgets, which FOA v1 lacks, and does not show a gain from peers. It is one board run of one arm; the other blocks and the older-device arm are in progress.
+\textbf{Freeze decoys on the boards.} In three further runs the same drift was accompanied by 27 decoy bursts (270 packets) aimed at node 0 over 9 minutes, the board-level version of the freeze attack. We compare node 0's alarms in the last 30 minutes with the same log after the decoy packets are removed offline (its twin; 270, 265 and 270 of the 270 packets in the three blocks), which is the only valid control because independent runs differ in noise (node 0's alarms under FOA in the three attack-free runs were 0.0, 7.6 and 2.8\%). The decoys changed node 0's later alarms by \textbf{0.0 points for all six rules in all three blocks} (Table~\ref{tab:hwfreeze}, Fig.~\ref{fig:hwfreeze}). During the bursts themselves alarms on node 0 were 22 to 42\% for FOA and 43 to 55\% for the static detector, the decoys being visible traffic, but no rule carried that into the evaluation window. This drift is too gentle to separate the rules, so the board runs confirm that decoys did not hurt FOA on hardware and leave the separation to the simulated runs.
 
 \begin{table}[t]
 \centering
-\caption{Slow poisoning on node 0 (young arm, block 1): node 0's alarms before the attack, during the ramp and in the hold, and the probe verdict}
+\caption{Freeze decoys on node 0, three blocks: node 0's alarms in the last 30 minutes with the decoys and in the twin without them (range over the blocks), and the largest change the decoys made}
+\label{tab:hwfreeze}
+\scriptsize\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}lccc@{}}
+\toprule
+Rule & With decoys & Twin & Largest change \\
+\midrule
+Static & 12.2 to 16.9\% & 12.2 to 16.8\% & 0.0 points \\
+RTTAD-style & 0.8 to 3.2\% & 0.8 to 3.2\% & 0.0 points \\
+Gate & 0.9 to 3.8\% & 0.9 to 3.8\% & 0.0 points \\
+\textbf{FOA} & \textbf{1.0 to 3.2\%} & \textbf{1.0 to 3.2\%} & \textbf{0.0 points} \\
+Peers ignored & 0.8 to 3.2\% & 0.8 to 3.2\% & 0.0 points \\
+FOA v1 & 1.0 to 3.2\% & 1.0 to 3.2\% & 0.0 points \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.9\columnwidth]{figures/fig_hw_freeze.pdf}
+\caption{Freeze decoys on the boards: node 0's alarms in the last 30 minutes with the decoys and in its twin without them; bars are the mean of three blocks, dots the blocks.}
+\label{fig:hwfreeze}
+\end{figure}
+
+\textbf{Slow poisoning on the boards.} In three runs (young arm, blocks 1 to 3) node 0 played an infected device: 27 minutes after learning it began padding its own telemetry, growing it by 5\,B per minute to 200\,B above its normal 123\,B (the gateway measured +200.2\,B at 5.01, 4.99 and 4.99\,B per minute), and held that level for an hour. Fig.~\ref{fig:hwpoison} and Table~\ref{tab:hwpoison} give node 0's alarms and the offline probe, which replays the log with extra bytes added to node 0's packets and asks whether the detector still alarms. A rule is compromised when it hides an extra 300\,B per packet. In all three blocks \textbf{FOA kept alarming} (20 to 22\% of cycles during the ramp, 98 to 100\% through the hold) and \textbf{was not compromised}, whereas the RTTAD-style rule, the gate and FOA v1 adapted to the padding, alarmed on only 1 to 3\% of cycles during the hold and were compromised in all three blocks, the probe first going unseen about 41 minutes after the padding began, as the ramp ended. FOA does not match the frozen detector throughout: the static detector alarmed on 77 to 79\% of cycles during the ramp against FOA's 20 to 22\%, so adapting costs a slower start, and both reached about 100\% in the hold. FOA without peers was also not compromised (20 to 24\% and 99 to 100\%), so these runs show the effect of the tethered budgets, which FOA v1 lacks, and do not show a gain from peers. All rules alarm when the padding ends. The older-device arm is in progress.
+
+
+
+\begin{table}[t]
+\centering
+\caption{Slow poisoning on node 0 (young arm), range over three blocks: node 0's alarms before the attack, during the ramp and in the hold, and the number of blocks in which the probe found the rule compromised}
 \label{tab:hwpoison}
-\scriptsize\setlength{\tabcolsep}{4pt}
+\scriptsize\setlength{\tabcolsep}{3pt}
 \begin{tabular}{@{}lcccc@{}}
 \toprule
-Rule & Before & Ramp & Hold & Probe \\
+Rule & Before & Ramp & Hold & Compromised \\
 \midrule
-Static & 1.2\% & 79.1\% & 100\% & not compromised \\
-RTTAD-style & 1.2\% & 1.4\% & 1.2\% & compromised \\
-Gate & 1.2\% & 2.2\% & 1.8\% & compromised \\
-\textbf{FOA} & 1.3\% & 21.8\% & \textbf{100\%} & \textbf{not compromised} \\
-Peers ignored & 1.2\% & 23.7\% & 100\% & not compromised \\
-FOA v1 & 1.3\% & 1.4\% & 1.2\% & compromised \\
+Static & 0.8 to 1.5\% & 77.5 to 79.1\% & 100\% & 0 of 3 \\
+RTTAD-style & 1.0 to 2.0\% & 1.1 to 1.8\% & 1.2 to 1.8\% & 3 of 3 \\
+Gate & 1.0 to 2.5\% & 1.3 to 2.5\% & 1.7 to 2.2\% & 3 of 3 \\
+\textbf{FOA} & 1.1 to 2.0\% & 19.8 to 21.8\% & \textbf{98.4 to 100\%} & \textbf{0 of 3} \\
+Peers ignored & 1.0 to 2.0\% & 19.8 to 23.7\% & 98.6 to 100\% & 0 of 3 \\
+FOA v1 & 1.1 to 2.0\% & 1.2 to 1.8\% & 1.2 to 1.8\% & 3 of 3 \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -1360,6 +1421,18 @@ in \emph{Proc. RAID}, 2024.
 
 \bibitem{balance} M.~Fang \emph{et al.}, ``Byzantine-robust decentralized federated learning,'' in \emph{Proc. ACM
 CCS}, 2024.
+
+\bibitem{krum} P.~Blanchard, E.~M.~El~Mhamdi, R.~Guerraoui, and J.~Stainer, ``Machine learning with adversaries: Byzantine tolerant gradient descent,'' in \emph{Proc. NeurIPS}, 2017.
+
+\bibitem{yinmedian} D.~Yin, Y.~Chen, K.~Ramchandran, and P.~Bartlett, ``Byzantine-robust distributed learning: Towards optimal statistical rates,'' in \emph{Proc. ICML}, 2018.
+
+\bibitem{fltrust} X.~Cao, M.~Fang, J.~Liu, and N.~Z.~Gong, ``FLTrust: Byzantine-robust federated learning via trust bootstrapping,'' in \emph{Proc. NDSS}, 2021.
+
+\bibitem{korycki} L.~Korycki and B.~Krawczyk, ``Adversarial concept drift detection under poisoning attacks for robust data stream mining,'' \emph{Machine Learning}, 2022, arXiv:2009.09497.
+
+\bibitem{hinder} Hinder \emph{et al.}, ``Adversarial attacks for drift detection,'' arXiv:2411.16591, 2024.
+
+\bibitem{securedyn} ``SecureDyn-FL: A robust privacy-preserving federated learning framework for intrusion detection in IoT networks,'' arXiv:2601.06466, 2026.
 
 \bibitem{tepa} T.~Cong, X.~He, Y.~Shen, and Y.~Zhang, ``Test-time poisoning attacks against test-time adaptation
 models,'' in \emph{Proc. IEEE Symposium on Security and Privacy}, 2024.
