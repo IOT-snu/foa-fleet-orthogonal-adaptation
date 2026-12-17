@@ -1,0 +1,64 @@
+BENCH RUNS (cost benchmark): WHAT TO DO  (3 runs, about 10 minutes each)
+Gateway ESP32 = COM21.  No boards are needed for this one (nodes 0-4 can be unplugged or switched off).
+The ESP32 gets a special "bench" program. It makes up fake devices inside itself and measures how much
+time and memory it uses. After the 3 runs you put the normal gateway program back.
+You need the same laptop and the same PowerShell setup as the other runs.
+
+
+=== STEP 1: Open PowerShell and set it up ===
+1. Open PowerShell.
+2. Type this and press Enter (change the path if yours is different):
+        cd "C:\Users\HP\OneDrive\Desktop\c coding\brainstorming_hw"
+3. Type this and press Enter (this tells PowerShell where arduino-cli is):
+        $ac = "C:\Program Files\Arduino CLI\arduino-cli.exe"
+   (If your arduino-cli.exe is somewhere else, put that path between the quotes.)
+4. Close every Serial Monitor window. Plug the ESP32 into the laptop (COM21).
+
+
+=== STEP 2: Put the BENCH program on the ESP32 ===
+1. Copy this whole block, paste it in PowerShell, press Enter. Wait until it stops (1 to 3 minutes):
+        & $ac compile --clean --fqbn esp32:esp32:esp32 `
+            --build-property "build.extra_flags=-DGW_BENCH=1 -DGW_MAX_DEV=20" firmware\esp32_gateway
+2. When it finished without a red error, paste this and press Enter:
+        & $ac upload --fqbn esp32:esp32:esp32 -p COM21 firmware\esp32_gateway
+3. Wait for the upload to finish (it prints "Hard resetting via RTS pin" or similar at the end).
+   If it says "Connecting........" for a long time: hold the BOOT button on the ESP32 until it starts, then let go.
+
+
+=== STEP 3: Bench run, block 1 ===
+1. Paste this line in PowerShell and press Enter:
+        python .\firmware\laptop\gw_experiment.py bench --block 1 --gw-port COM21
+2. Do NOT press any board buttons. There is nothing to do on the boards.
+3. Wait about 10 minutes. The screen says "Benchmark build ... Waiting for BENCH,done".
+   Do not touch anything, do not open a Serial Monitor, do not let the laptop sleep.
+4. When you see  "Done. Everything is in logs\bench_b1"  it is finished.
+5. Open the folder  logs , right-click  bench_b1 -> Send to -> Compressed (zipped) folder.
+   Send that zip to Rishit.
+
+
+=== STEP 4: Bench run, block 2 ===
+The ESP32 keeps the bench program. Do NOT flash again. The script resets it by itself. Paste and press Enter:
+        python .\firmware\laptop\gw_experiment.py bench --block 2 --gw-port COM21
+Wait for "Done". Zip  logs\bench_b2  and send it.
+
+
+=== STEP 5: Bench run, block 3 ===
+        python .\firmware\laptop\gw_experiment.py bench --block 3 --gw-port COM21
+Wait for "Done". Zip  logs\bench_b3  and send it.
+
+
+=== STEP 6: Put the NORMAL gateway program back (do not forget, all other runs need it) ===
+1. Paste this and press Enter, wait until it stops:
+        & $ac compile --clean --fqbn esp32:esp32:esp32 firmware\esp32_gateway
+2. Paste this and press Enter:
+        & $ac upload --fqbn esp32:esp32:esp32 -p COM21 firmware\esp32_gateway
+3. Check: if you start any normal run later, the screen must NOT say "still has the benchmark build".
+
+
+=== If something goes wrong ===
+- "The gateway has the normal build, not the benchmark build": Step 2 did not work. Do Step 2 again, then run the block again with  --retry 2  added at the end.
+- "The gateway printed no BOOT line": check the USB cable and that it is COM21. Press the EN button on the ESP32 once and run again with --retry 2.
+- "could not open port": a Serial Monitor is still open. Close it, unplug and replug the cable.
+- "folder already exists": that block already ran. Add  --retry 2  to the command to run it again.
+- "No BENCH,done line within an hour": send the logs folder to Rishit and say what happened.
+- A red compile error in Step 2: the file firmware\esp32_gateway\gw_secrets.h must exist. If it does not, copy gw_secrets.example.h to gw_secrets.h and type the Wi-Fi name and password into it (never send that file to anyone).

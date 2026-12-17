@@ -166,6 +166,11 @@ class SerialReader(threading.Thread):
             while b"\n" in buf:
                 raw, buf = buf.split(b"\n", 1)
                 line = raw.decode(errors="replace").strip()
+                # The ESP32's ROM bootloader prints at 115200 baud; read at 921600 it shows up as garbage with no
+                # newline, glued to the front of the first real line (the bench build prints nothing in between).
+                k = line.find("BOOT,")
+                if k > 0:
+                    line = line[k:]
                 if line:
                     self.sink.handle(time.time(), line)
 
@@ -508,7 +513,9 @@ class Run:
                 if "drop" not in self.warned:
                     self.warned.add("drop")
                     self.say(f"WARNING: the gateway reports dropped serial lines ({line}); the run continues")
-            elif f[0] == "BENCH" and len(f) >= 2 and f[1] == "done":
+            elif f[0] == "BENCH" and len(f) >= 2 and f[1] == "done" and hasattr(self, "gw_boot"):
+                # Only after this boot: a BENCH,done left in the USB buffer from the previous run (bench_b3)
+                # arrives before the new BOOT line and must not end the run.
                 self.bench_done = True
             elif f[0] in ("ERR",):
                 self.event("WARN", t, line)

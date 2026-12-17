@@ -1,0 +1,61 @@
+FREEZE_BLIND RUNS: WHAT TO DO  (optional extra, each run about 1 h 55)
+Gateway ESP32 = COM21.  Node 0 = COM10.
+This is the same as the freeze_shaped run, but the laptop sends very loud fake packets to node 0
+(1400 bytes, 25 per second) for 9 minutes. Nothing is flashed for this run, but the ESP32 must have
+the NORMAL gateway program (not the bench one) and node 0 must have the NORMAL build.
+Do block 1 first. Blocks 2 and 3 only if there is time.
+
+
+=== STEP 1: Check what is on the boards ===
+1. If you just did the bench runs: the ESP32 must have the normal gateway program again
+   (BENCH_STEPS.txt, Step 6). If you are not sure, do that Step 6 again.
+2. If you just did poison runs: node 0 must be back to NORMAL (no  #define ATTACK_BOARD 1  and no
+   #define ATK_START_S 6600  lines in  foa_config.h , then upload to COM10).
+3. Close every Serial Monitor window.
+
+
+=== STEP 2: Prepare ===
+1. ESP32 plugged in (COM21), node 0 plugged in (COM10), nodes 1-4 powered.
+2. The laptop must be on the ESP32's Wi-Fi (the laptop sends the loud packets).
+3. Windows: Settings -> System -> Power -> set Screen and Sleep to "Never".
+
+
+=== STEP 3: Freeze blind, block 1 ===
+1. Open PowerShell and type (change the path if yours is different):
+        cd "C:\Users\HP\OneDrive\Desktop\c coding\brainstorming_hw"
+2. Copy this line, paste it, press Enter:
+        python .\firmware\laptop\gw_experiment.py freeze_blind --block 1 --gw-port COM21 --boards 5
+3. The screen says "ACTION NEEDED NOW". You have 2 minutes.
+   Press RST on the boards one after another:
+        node 0, then node 1, then node 2, then node 3, then node 4.
+4. Wait until the screen says "all 5 boards joined".
+5. Now do NOTHING for about 1 hour 55 minutes:
+        - do not touch the boards
+        - do not open any Serial Monitor
+        - do not close PowerShell
+        - do not let the laptop sleep or leave the ESP32 Wi-Fi
+6. When you see  "Done. Everything is in logs\freeze_blind_b1"  it is finished.
+7. Open the folder  logs , right-click  freeze_blind_b1 -> Send to -> Compressed (zipped) folder.
+   Send that zip to Rishit.
+
+
+=== STEP 4: Freeze blind, block 2 (only if there is time) ===
+No flashing. Paste this in PowerShell and press Enter:
+        python .\firmware\laptop\gw_experiment.py freeze_blind --block 2 --gw-port COM21 --boards 5
+Press RST on all 5 boards when it asks (node 0, 1, 2, 3, 4). Wait for "Done".
+Zip  logs\freeze_blind_b2  and send it.
+
+
+=== STEP 5: Freeze blind, block 3 (only if there is time) ===
+        python .\firmware\laptop\gw_experiment.py freeze_blind --block 3 --gw-port COM21 --boards 5
+Press RST on all 5 boards when it asks. Wait for "Done".
+Zip  logs\freeze_blind_b3  and send it.
+
+
+=== If something goes wrong ===
+- "unrecognized arguments": you typed "-- boards" with a space. It must be  --boards 5.
+- "The gateway still has the benchmark build": do Step 6 of BENCH_STEPS.txt, then run again with --retry 2.
+- "folder already exists": that block already ran. Do not reuse it; ask Rishit (or add --retry 2).
+- "could not open port": a Serial Monitor is still open. Close it, unplug and replug the cable.
+- A board did not join in the 2 minutes: press its RST again.
+- Run stopped in the middle: keep the logs folder, send it with the time, run that block again from the start.
