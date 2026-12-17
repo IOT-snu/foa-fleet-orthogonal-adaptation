@@ -23,11 +23,6 @@
 \newcommand{\norm}[1]{\left\lVert #1 \right\rVert}
 \newcommand{\gm}{\operatorname{GM}}
 \newcommand{\LamMax}{10}
-\newcommand{\AblDiscardFPR}{11\%}
-\newcommand{\AblFOAFPR}{0.8\%}
-\newcommand{\AblFullComp}{100\%}
-\newcommand{\AblMeanLamFPR}{9.1\%}
-\newcommand{\AblNoPeersFPR}{40\%}
 \newcommand{\AutoBoundaryComp}{75\%}
 \newcommand{\AutoBoundaryCompHigh}{100\%}
 \newcommand{\AutoComp}{43.1\%}
@@ -61,7 +56,6 @@
 \newcommand{\CesStaticFPR}{5.9\%}
 \newcommand{\ExplainedVar}{93.2\%}
 \newcommand{\FOABoundaryComp}{0\%}
-\newcommand{\GwAbstractNew}{When the infected device itself holds 50 to 90\% of its own traffic, FOA is compromised in 36\% of runs against 94\% for a lone detector. On real gateway traffic of ten devices from nine vendors it matches a static detector's false alarms and is never beaten by the boundary poisoner, and one CPU core runs it for 1{,}000 devices in 0.07\,s per cycle.}
 \newcommand{\FOAComp}{1.9\%}
 \newcommand{\FOACoreHigh}{4\%}
 \newcommand{\FOAFleetFPR}{0.8\%}
@@ -110,8 +104,7 @@
 \newcommand{\KLCleanFPR}{0\%}
 \newcommand{\KLComp}{39.2\%}
 \newcommand{\KLFrozenFPR}{100\%}
-\newcommand{\LossHalfFPR}{1.0\%}
-\newcommand{\LossNoneFPR}{0.9\%}
+\newcommand{\LossNoneFPR}{0.8\%}
 \newcommand{\MonoCiotaOne}{0\%}
 \newcommand{\MonoCiotaThree}{100\%}
 \newcommand{\MonoFOAThree}{0\%}
@@ -239,7 +232,7 @@
 
 \newcommand{\IDRishit}{2410110598}
 \newcommand{\IDFarhan}{2410110422}
-\hypersetup{pdftitle={Fleet-Orthogonal Adaptation: Poison-Resilient On-Device Intrusion Detection for Drifting IoT},pdfauthor={Rishit Kamboj, Farhan Naik}}
+\hypersetup{pdftitle={Fleet-Orthogonal Adaptation: Poison-Resilient Gateway Intrusion Detection for Drifting IoT},pdfauthor={Rishit Kamboj, Farhan Naik}}
 % let pages carry more figures and less white space
 \renewcommand{\topfraction}{0.9}\renewcommand{\dbltopfraction}{0.9}
 \renewcommand{\textfraction}{0.07}
@@ -248,6 +241,7 @@
 \setlength{\dbltextfloatsep}{7pt plus 2pt minus 2pt}\setlength{\textfloatsep}{7pt plus 2pt minus 2pt}
 \setlength{\floatsep}{6pt plus 2pt minus 2pt}\setlength{\dblfloatsep}{6pt plus 2pt minus 2pt}
 \setlength{\abovecaptionskip}{3pt}\setlength{\belowcaptionskip}{0pt}
+\usepackage{placeins}
 \begin{document}
 
 \title{Fleet-Orthogonal Adaptation: Poison-Resilient\\Gateway Intrusion Detection for Drifting IoT}
@@ -270,16 +264,7 @@
 \maketitle
 
 \begin{abstract}
-IoT intrusion detectors must keep learning as normal traffic drifts, and that learning is their weak point: a slow poisoner can walk a self-labelling detector until an attack looks
-normal, and a defence that stops learning on suspicious traffic can be frozen by an attacker who trips
-it and leaves. We propose Fleet-Orthogonal Adaptation (FOA), which runs on the gateway that already sees every device's traffic and turns the other devices into a second witness. The gateway keeps one detector per device; change that devices from other vendors also see is applied, and the device-specific rest passes through a budget tethered to a slowly moving reference, so it never closes but also never saves up headroom. Devices run nothing new. By construction, over any window of time an attacker can move a detector only
-a fixed distance plus a fixed rate, whatever the device's age and even when the attacker is the infected device itself, and no rule in FOA switches learning off. On all nine N-BaIoT devices with real Mirai and BASHLITE
-traffic, with the same coverage floor for every rule, FOA is compromised in \FOAComp\ of attacked runs against 36 to 43\% for the update rules of
-DriftXpert, WARDEN and RTTAD (2026) and CIoTA, at the same false-alarm rate. It is never beaten by
-the classic boundary poisoner, a one-model botnet or a botnet that holds every one of a victim's cross-vendor peers, a freeze attack leaves its false alarms where they would have been without the attacker (\FOAFreezeFPR\ in both cases), and it is never
-compromised on 40 weeks of real CESNET drift in ten institutions, where its false alarms match a static detector's. Because the budget does not grow with age, a device attacked after hours of quiet learning is lost in only \AgeFOACompNoneOld\ of simulated runs without drift. We found no prior adaptive IDS whose movement bound holds for any number of compromised peers and any device age.
-\GwAbstractNew
-On an ESP32 gateway with five real boards FOA costs 1.4 to 1.6\,ms per device per 10-second cycle and 428 bytes of state per device; there it was the only adaptive rule never compromised by a slow poisoner on young devices (0 of 3 runs, against 3 of 3 for the RTTAD-style update), it kept alarming on a weak flood that the RTTAD-style update learned within 80 seconds, and decoy bursts changed no rule's later alarms.
+IoT intrusion detectors must keep learning as normal traffic drifts, and that learning is their weak point: a slow poisoner can walk a self-labelling detector until an attack looks normal, and a defence that stops learning on suspicious traffic can be frozen by an attacker who trips it and leaves. We propose Fleet-Orthogonal Adaptation (FOA), which runs on the gateway that already sees every device's traffic and keeps one detector per device. Change that devices from other vendors also see is applied; the device-specific rest passes through a budget tethered to a slowly moving reference, so learning never stops and a quiet device saves no headroom. Devices run nothing new. Over any window an attacker can move a detector only a fixed distance plus a fixed rate, whatever the device's age and the number of compromised peers, and even when the attacker is the infected device itself; we found no prior adaptive IDS with such a bound. On the nine N-BaIoT devices with real Mirai and BASHLITE traffic, FOA is compromised in \FOAComp\ of attacked runs against 43\% for the RTTAD-style and DriftXpert-style updates at the same 0.8\% false alarms, 43\% for CIoTA-style consensus, and 36\% for the WARDEN-style reserve at 21.6\%. The boundary poisoner, a one-model botnet and a botnet holding every cross-vendor peer of a victim never beat it; a freeze attack leaves its false alarms unchanged (\FOAFreezeFPR); a device attacked hours after strong drift is lost in \AgeFOACompStrongOld\ of runs, fewer than when young and fewer than every baseline; and an infected device holding 50 to 90\% of its own traffic wins 36\% of runs against 94\% for the RTTAD-style update. On 40 weeks of real CESNET drift in ten institutions and on a real ten-device gateway it is never compromised by the boundary poisoner, with fewer false alarms than a static detector (5.3 against 5.9\% and 12.8 against 14.1\%). On an ESP32 gateway serving five boards it costs 1.4 to 1.6\,ms per device per 10-second cycle, and it and its variant without peers were the only adaptive rules a slow poisoner never compromised on young devices (0 of 3 runs, against 3 of 3 for the RTTAD-style update, the gate and FOA v1).
 \end{abstract}
 
 \begin{IEEEkeywords}
@@ -288,7 +273,7 @@ IoT security, intrusion detection, data poisoning, concept drift, IoT gateway, o
 
 \begin{figure*}[t]
 \centering
-\resizebox{0.7\textwidth}{!}{\begin{tikzpicture}[
+\resizebox{0.64\textwidth}{!}{\begin{tikzpicture}[
   font=\sffamily\footnotesize,
   dev/.style={draw=black!45, rounded corners=3pt, fill=white, minimum width=2.55cm, minimum height=1.05cm, align=center, line width=0.5pt},
   box/.style={draw=black!35, rounded corners=2pt, fill=white, align=center, inner sep=3pt, line width=0.45pt},
@@ -333,7 +318,7 @@ IoT security, intrusion detection, data poisoning, concept drift, IoT gateway, o
 \draw[arr] (res.east) -- (bud.west);
 \draw[arr] (bud.north) -- (upd.south);
 \end{tikzpicture}}
-\caption{Fleet-Orthogonal Adaptation on the gateway. Change that other-vendor peers back is applied as far as the device's own traffic agrees; the device-only remainder stays within a fixed distance of a reference moving at most $B\rho_i$ per cycle, so learning never stops and an attacker's movement is bounded by the window's length, not the device's age.}
+\caption{Fleet-Orthogonal Adaptation on the gateway. Peer-backed change is applied as far as the device's own traffic agrees; the device-only rest is tethered to a reference moving at most $B\rho_i$ per cycle.}
 \label{fig:system}
 \end{figure*}
 
@@ -357,8 +342,8 @@ stream~\cite{driftxpert,rttad,warden}, and WARDEN proves that one stream cannot 
 poisoning~\cite{warden}. \textbf{RQ1:} can a fleet of self-learning detectors keep following honest
 change while limiting how fast an attacker on one device can poison it, with no stop switch?
 \textbf{RQ2:} does it hold up against botnets and freeze attacks? We test four hypotheses: FOA is
-compromised less often than a lone device and gated defences under shared drift (\textbf{H1}); it
-follows shared drift with false alarms close to a lone device's (\textbf{H2}); it is cheap enough
+compromised less often than the RTTAD-style update and gated defences under shared drift (\textbf{H1}); it
+follows shared drift with false alarms close to that update's (\textbf{H2}); it is cheap enough
 for a gateway serving hundreds of devices, and even for a microcontroller (\textbf{H3}); and it resists
 botnets, decoys and an infected device poisoning its own detector (\textbf{H4}).
 
@@ -366,18 +351,14 @@ botnets, decoys and an infected device poisoning its own detector (\textbf{H4}).
 as a firmware bug in one camera model, reaches only devices with that bug, so peers from other vendors
 can act as a second witness. FOA therefore protects against attacks that use one specific exploit; a
 botnet that spreads by default passwords can reach every vendor (in N-BaIoT, BASHLITE infected all nine
-devices~\cite{nbaiot}), and we test that case separately (Section~\ref{sec:crossvendor}). FOA (Fig.~\ref{fig:system}) runs inside the gateway: it applies the part of each detector's update that detectors of other-vendor devices back and rations the rest; no gate ever switches learning off, and the devices run nothing new.
+devices~\cite{nbaiot}), and we test that case separately (Section~\ref{sec:crossvendor}). Fig.~\ref{fig:system} shows FOA on the gateway.
 
-\textbf{Headline.} Under strong shared drift FOA is compromised in \FOAComp\ of attacked runs against 43\% for the RTTAD-style update, at the same \FOAFleetFPR\ false alarms, and the boundary poisoner never beat it on any dataset.
-
-\textbf{Contributions.} (1) \textbf{FOA}, a gate-free, label-free update rule that wraps any per-device detector at the gateway and splits each update into a peer-backed and a device-only channel, each tethered; (2) \textbf{stated bounds} on attacker movement, time to compromise and the influence of compromised devices, holding even when the infected device controls most of its traffic; (3) an \textbf{evaluation} against eight baselines, including the 2026 defences and four 2024 methods, on N-BaIoT, real CESNET drift~\cite{cesnet} and a real UNSW gateway fleet~\cite{unswattack}, with three detectors, freeze attacks, botnets and spoofed devices; (4) \textbf{measured cost} for 10 to 1{,}000 devices and on three ESP8266 boards, whose runs exposed two faults simulation missed, both fixed.
+\textbf{Contributions.} (1) \textbf{FOA}, a gate-free, label-free update rule that wraps any per-device detector at the gateway and splits each update into a peer-backed and a device-only channel, each tethered; (2) \textbf{stated bounds} on attacker movement, time to compromise and the influence of compromised devices, holding even when the infected device controls most of its traffic; (3) an \textbf{evaluation} against nine re-implemented update rules, including those of the 2026 defences, and four 2024 methods, on N-BaIoT, real CESNET drift~\cite{cesnet} and a real UNSW gateway fleet~\cite{unswattack}, with three detectors, freeze attacks, botnets and spoofed devices; (4) \textbf{measured cost} for 10 to 1{,}000 devices and on an ESP32 gateway serving five ESP8266 devices, with slow poisoning, floods and freeze decoys on the boards; earlier three-board runs exposed two faults simulation missed, both fixed.
 
 \section{Literature Review}\label{sec:related}
-\textbf{Background.} An anomaly detector learns normal traffic and flags what differs, needing no labelled attacks, which suits IoT, where every model behaves differently. This report concerns attacks on the learning itself: slow poisoning, the freeze attack, compromised peers and spoofed devices.
-
 \textbf{The three surveyed papers.} \emph{ANTIDOTE} (IMC 2009)~\cite{antidote} walked a self-retraining PCA detector toward an attack with slowly growing chaff; it retrains in batches on a server, with no drift or peers. \emph{Kloft and Laskov} (JMLR 2012)~\cite{kloft} bound
-how far an attacker with a share of the traffic can move our centroid detector and switch learning off while alarms are high, a switch loud decoys can trip
-(Section~\ref{sec:freeze}). The \emph{allergy attack} (RAID 2006)~\cite{allergy} is the closest to our freeze attack: crafted traffic makes an automatic signature generator produce signatures that match normal traffic, so the defence itself blocks the network it protects. The freeze attack turns a stop-learning rule against the detector in the same way; FOA has no such rule (Property~\ref{prop:freeze}). \emph{Kitsune} (NDSS 2018)~\cite{kitsune} made online detection on a router light enough for small hardware, but stops learning after training; we use its statistics as features and its autoencoders as a third detector.
+how far an attacker with a share of the traffic can move a centroid detector and switch learning off while alarms are high, a switch loud decoys can trip
+(Section~\ref{sec:freeze}). The \emph{allergy attack} (RAID 2006)~\cite{allergy} makes a signature generator block normal traffic, the same reversal of a defence as our freeze attack; FOA has no stop rule to reverse (Property~\ref{prop:freeze}). \emph{Kitsune} (NDSS 2018)~\cite{kitsune} made online detection on a router light enough for small hardware, but stops learning after training; we use its statistics as features and its autoencoders as a third detector.
 
 \textbf{Recent work (2025 to 2026).} \emph{WARDEN}~\cite{warden} screens updates against a frozen
 reference and proves the one-stream impossibility; FOA adds the second stream it calls for, the peers. \emph{DriftXpert}~\cite{driftxpert} retrains when an outlier ratio rises; slow
@@ -387,19 +368,12 @@ adapts on confident samples, which a boundary poisoner's traffic is built to loo
 \textbf{Collaborative detection.} \emph{LE3D} (2023)~\cite{le3d} is the closest idea: devices share
 drift verdicts with similar neighbours, and drift seen on one device alone is flagged for an
 administrator. FOA shares the intuition that shared change is honest, but needs no human in the loop and bounds device-only change and what compromised peers can do. \emph{D\"IoT} (ICDCS 2019)~\cite{diot} trains one
-federated model per device type, which slowly injected traffic can backdoor~\cite{diotpoison}; FOA keeps one detector per device, draws peers from other types, and bounds how fast poison can move each. In \emph{CIoTA}~\cite{ciota,ciotajpdc}, devices of one model share control-flow anomaly models through a blockchain and accept updates only by consensus among them. FOA needs no blockchain, its peers are vulnerability-\emph{diverse}, so a
-monoculture botnet cannot manufacture consensus, and device-specific change is rationed with a stated bound, not discarded.
+federated model per device type, which slowly injected traffic can backdoor~\cite{diotpoison}; FOA keeps one detector per device, draws peers from other types, and bounds how fast poison can move each. In \emph{CIoTA}~\cite{ciota,ciotajpdc}, devices of one model share control-flow anomaly models through a blockchain and accept updates only by consensus among them. FOA needs no blockchain, draws peers from other vendors, so a monoculture botnet cannot manufacture consensus, and rations device-specific change instead of discarding it.
 
 
-\textbf{Robust aggregation and drift under attack.} Krum~\cite{krum}, the coordinate-wise median and trimmed mean~\cite{yinmedian} and FLTrust~\cite{fltrust}, which weights client updates by agreement with a server's clean root update (40 to 60\% malicious clients on image benchmarks), keep one shared federated model close to the honest clients'; SecureDyn-FL~\cite{securedyn} adds server-side screening for intrusion detection. FOA uses the same ingredient, a robust aggregate of peer shifts, but keeps one detector per device, uses the peers only to decide how far each may follow shared change, and bounds every detector's movement in any window (Theorem~\ref{thm:contain}) even with a Byzantine majority of peers, where these aggregators give no guarantee. For streams without peers, Korycki and Krawczyk~\cite{korycki} build a drift detector that tells real concept drift from adversarial drift, and Hinder \emph{et al.}~\cite{hinder} show drift detectors can be attacked directly; both use a single stream, which Section~\ref{sec:safety} and WARDEN~\cite{warden} show cannot separate slow poisoning from drift.
+\textbf{Robust aggregation and drift under attack.} Krum~\cite{krum}, the coordinate-wise median and trimmed mean~\cite{yinmedian} and FLTrust~\cite{fltrust}, which weights client updates by agreement with a server's clean root update, keep one shared federated model close to the honest clients'; SecureDyn-FL~\cite{securedyn} adds server-side screening for intrusion detection. FOA uses the same ingredient, a robust aggregate of peer shifts, but keeps one detector per device, uses the peers only to decide how far each may follow shared change, and bounds every detector's movement in any window (Theorem~\ref{thm:contain}) even with a Byzantine majority of peers, where these aggregators give no guarantee. For single streams, Korycki and Krawczyk~\cite{korycki} separate real from adversarial drift and Hinder \emph{et al.}~\cite{hinder} attack drift detectors directly; neither has a second stream, which Proposition~\ref{prop:frontier} and WARDEN~\cite{warden} show is needed to separate slow poisoning from drift.
 
-\textbf{Research gaps and objective.} \textbf{G1:} per-device detectors stop learning or learn
-from everything they accept. \textbf{G2:} poisoning defences retrain on a server or stop learning
-on a suspicious statistic, which can be tripped on purpose. \textbf{G3:} one stream
-cannot separate drift from slow poisoning~\cite{warden}, and collaborative schemes pool same-type
-devices one exploit can capture, or trust neighbours and only flag drift.
-\textbf{G4:} we found no prior gateway adaptation rule with a provable minimum time to compromise that
-holds even when the device itself is the attacker, with its cost measured. FOA addresses all four (Table~\ref{tab:litcompare}).
+\textbf{Research gaps.} Per-device detectors stop learning or learn from everything they accept (G1); poisoning defences retrain on a server or stop on a statistic an attacker can trip (G2); one stream cannot separate drift from slow poisoning~\cite{warden}, and collaborative schemes pool same-type devices or trust neighbours (G3); and we found no prior gateway rule with a provable minimum time to compromise that holds when the device itself is the attacker (G4). FOA addresses all four (Table~\ref{tab:litcompare}).
 
 \begin{table*}[t]
 \caption{Existing work against the proposed system}\label{tab:litcompare}
@@ -474,16 +448,12 @@ and their log-spread counterparts $C_s$, $R_s$) is \emph{tethered}: it has a ref
 zero at enrolment, which each cycle moves toward $X$ by at most a rate, and $X$ must stay within a width of
 it. The \emph{common part} $a_t=w_t\lambda_t\bar m_t$ is applied within width $B_0^c\rho_i$ and rate
 $B^c\rho_i$, both generous, and the \emph{residual} $r_t=d_i(t)-a_t$ within width $B_0\rho_i$ and rate
-$B\rho_i$. Honest drift of the device's own of up to $B\rho_i$ per cycle is therefore followed exactly
-and for ever, but a device that has been quiet for a long time has saved no headroom an attacker could
-spend at once, unlike v1 (Section~\ref{sec:safety}), whose limit grew from enrolment.
+$B\rho_i$. Device-only drift of up to $B\rho_i$ per cycle is followed for ever, and a long-quiet device saves no headroom an attacker could spend, unlike v1 (Section~\ref{sec:safety}), whose limit grew from enrolment.
 The spread is handled the same way in log units with a tight width and rate $(B_0^s,B^s)$, because inflating it
 is the cheapest way to fit an attack inside the alarm radius. The common channel may narrow the spread but never widen it, since an attacker could hide inside a radius widened by the fleet; the spread widens only through its own tight residual budget. After board testing (Section~\ref{sec:hw})
 we added a \emph{coverage floor}, $s_i(t)\ge s_i^0$. \textbf{Enrolment.} Only devices the gateway has enrolled (registered by
 the owner or seen through a probation period) count as peers, so spoofed MAC addresses add no voters; a
-new device starts under its residual budget alone. A proposal is 17 numbers (68 bytes), so it is also
-cheap to send: on our boards it travels in one 92-byte ESP-NOW frame with an HMAC-SHA256
-tag~\cite{hmac}.
+new device starts under its residual budget alone. A proposal is 17 numbers (68 bytes); on our boards it travels in one 92-byte ESP-NOW frame with an HMAC-SHA256 tag~\cite{hmac}.
 
 \begin{figure*}[t]
 \centering
@@ -515,7 +485,7 @@ tag~\cite{hmac}.
   \fcolorbox{orange!75!black}{orange!9}{\rule{0pt}{3pt}\hspace{6pt}} budgets that bound an attacker\qquad
   \fcolorbox{black!45}{black!4}{\rule{0pt}{3pt}\hspace{6pt}} steps for the device alone};
 \end{tikzpicture}}
-\caption{One FOA learning cycle for device $i$ in the gateway. Peer-backed change (blue) is applied as far as the device's own traffic agrees; the rest passes through tethered budgets (orange). No step switches learning off.}\label{fig:flow}
+\caption{One FOA learning cycle for device $i$ in the gateway. Peer-backed change (blue) is applied as far as the device's own traffic agrees; the rest passes through tethered budgets (orange).}\label{fig:flow}
 \end{figure*}
 
 \begin{algorithm}[t]
@@ -540,8 +510,7 @@ tag~\cite{hmac}.
 \end{algorithm}
 
 \subsection{Properties of the Rule}\label{sec:theory}
-The properties hold by construction or follow from known results; we state them because the evaluation
-checks them. In Algorithm~\ref{alg:foa}, $g$ is the core's median shift along $\hat m=\bar m/\norm{\bar m}$,
+In Algorithm~\ref{alg:foa}, $g$ is the core's median shift along $\hat m=\bar m/\norm{\bar m}$,
 $\mathrm{shrink}(v,r)$ shortens $v$ to length $r$ if it is longer, and $\Pi_{c,r}(y)$ moves $y$ onto the
 ball of radius $r$ around $c$ if it lies outside. Times are counted in cycles, from any cycle $t$; nothing
 depends on when the device joined.
@@ -571,7 +540,7 @@ At every cycle $\mu(t)=\mu^0+C(t)+R(t)$ and $\log s(t)=\log s^0+C_s(t)+R_s(t)$ u
 \end{align*}
 \end{theorem}
 \begin{proof}
-The centre moves only through the two channels, $\mu(t+k)-\mu(t)=\big(C(t+k)-C(t)\big)+\big(R(t+k)-R(t)\big)$, so the first line is Lemma~\ref{lem:tether} applied to $C$ and $R$ and the triangle inequality. The spread is the same for $C_s$ and $R_s$, which gives the second line. By Lemma~\ref{lem:cs} the common channel can only lower $\log s$, so any increase over a window comes from $R_s$, bounded by Lemma~\ref{lem:tether} as $2B_0^s+B^sk$; the floor is monotone and 1-Lipschitz in $\log s$, so it cannot make the increase larger.
+The centre moves only through the two channels, $\mu(t+k)-\mu(t)=\big(C(t+k)-C(t)\big)+\big(R(t+k)-R(t)\big)$, so the top line is Lemma~\ref{lem:tether} applied to $C$ and $R$ and the triangle inequality. The spread is the same for $C_s$ and $R_s$, which gives the second line. By Lemma~\ref{lem:cs} the common channel can only lower $\log s$, so any increase over a window comes from $R_s$, bounded by Lemma~\ref{lem:tether} as $2B_0^s+B^sk$; the floor is monotone and 1-Lipschitz in $\log s$, so it cannot make the increase larger.
 \end{proof}
 The bound does not use the aggregation rule, the number of Byzantine peers, the agreement $\lambda$ or the device's age: the projection is applied to whatever step the inputs produce. We checked it against the update function itself, with random and colluding peer proposals of every scale and an adversarial own proposal (400 runs of 400 cycles): no window exceeded the bound, and the largest reached 95\% of it, so it is close to tight (\texttt{tools/verify\_movement\_bound.py}).
 
@@ -586,10 +555,10 @@ rest on its reference when the attack began. Against any adversary, including a 
 t^\ast_{\mathrm{any}}\approx\frac{M-1-2(B_0+B_0^c)-2B_0^s}{B+B^c+B^s}.
 \]
 \end{corollary}
-% M = 2, B0 = 0.3, B0s = 0.1, B + Bs = 0.006: at rest (2-1-0.3-0.1)/0.006 = 100 cycles (780 s = 13 min at
-% 7.8 s; 100 h = 4.2 days at 1 h); worst case (2-1-0.6-0.2)/0.006 = 33 cycles (257 s = 4.3 min; 33 h = 1.4 days).
+% M = 2, B0 = 0.3, B0s = 0.1, B + Bs = 0.006: at rest (2-1-0.3-0.1)/0.006 = 100 cycles (1000 s = 17 min at
+% 10 s; 100 h = 4.2 days at 1 h); worst case (2-1-0.6-0.2)/0.006 = 33 cycles (330 s = 5.5 min; 33 h = 1.4 days).
 % any adversary: B0c 0.75, Bc 0.06: denominator 0.066, numerator M - 3.3; M = 5: 26 cycles, M = 10: 101 cycles.
-A target two alarm radii away needs about 100 cycles from rest (13 minutes at the boards' 7.8\,s cycle, four days at one cycle per hour) and at least 33 (four minutes, or a day and a half) from the tether's far edge; the window bound held in every cycle of all 8{,}180 attacked held-out runs. With every peer colluding the bound does not protect a target within $1+2(B_0+B_0^c)+2B_0^s=3.3$ radii, and protects one 5 or 10 radii away for about 26 or 101 cycles, the regime of Section~\ref{sec:gossipatk}.
+A target two alarm radii away needs about 100 cycles from rest (17 minutes at the gateway's 10-second cycle, four days at one cycle per hour) and at least 33 (five and a half minutes, or a day and a half) from the tether's far edge; the window bound held in every cycle of all 8{,}180 attacked held-out runs. With every peer colluding the bound does not protect a target within $1+2(B_0+B_0^c)+2B_0^s=3.3$ radii, and protects one 5 or 10 radii away for about 26 or 101 cycles, the regime of Section~\ref{sec:gossipatk}. Fig.~\ref{fig:theory} checks Corollary~\ref{cor:ttc}, the liveness trade-off and Theorem~\ref{thm:byz} on a synthetic fleet.
 
 \begin{theorem}[Byzantine peers cannot steer the consensus]\label{thm:byz}
 Let $K_{\mathrm{eff}}$ peers be counted in a cycle, of which $f<K_{\mathrm{eff}}/2$ are compromised and submit arbitrary proposals, and let the honest proposals lie within $r_t$ of their geometric median $m^h_t$. With $\gamma=f/K_{\mathrm{eff}}$ and $C_\gamma=(1-\gamma)/\sqrt{1-2\gamma}$, and $\bar r_t=\max_{s\le t}r_s$:
@@ -601,7 +570,7 @@ Let $K_{\mathrm{eff}}$ peers be counted in a cycle, of which $f<K_{\mathrm{eff}}
 They can also lower $w_t$ by inflating the spread of the proposals; that only withholds help (the false-alarm cost seen when peers are compromised) and never increases movement.
 \end{theorem}
 \begin{proof}
-(a) At least a $1-\gamma$ fraction of the counted proposals lie within $r_t$ of $m^h_t$, so Minsker's Lemma~2.1~\cite{minsker} gives the first bound; the geometric median is computed approximately (ten Weiszfeld iterations), which adds the iteration error. The smoothed consensus is a convex combination of past medians (weights $\alpha(1-\alpha)^j$ from the same zero start), so the difference of two smoothed consensuses is bounded by the largest per-cycle difference. (b) $w_t\le1$ and $\lambda_t\le\Lambda$, so $\norm{v_t}\le\Lambda\norm{\bar m_t}$; and $\lambda_t=\mathrm{clip}(\bar g_t/\norm{\bar m_t},0,\Lambda)$ gives $\lambda_t\norm{\bar m_t}\le\bar g_t^+$. The last inequality is (a) and the triangle inequality. (c) Sum (b) over $k$ cycles, and cap it by Theorem~\ref{thm:contain} for $C$.
+(a) At least a $1-\gamma$ fraction of the counted proposals lie within $r_t$ of $m^h_t$, so Minsker's Lemma~2.1~\cite{minsker} gives the bound on $m_t$; the geometric median is computed approximately (ten Weiszfeld iterations), which adds the iteration error. The smoothed consensus is a convex combination of past medians (weights $\alpha(1-\alpha)^j$ from the same zero start), so the difference of two smoothed consensuses is bounded by the largest per-cycle difference. (b) $w_t\le1$ and $\lambda_t\le\Lambda$, so $\norm{v_t}\le\Lambda\norm{\bar m_t}$; and $\lambda_t=\mathrm{clip}(\bar g_t/\norm{\bar m_t},0,\Lambda)$ gives $\lambda_t\norm{\bar m_t}\le\bar g_t^+$. The last inequality is (a) and the triangle inequality. (c) Sum (b) over $k$ cycles, and cap it by Theorem~\ref{thm:contain} for $C$.
 \end{proof}
 Proposals of unenrolled (spoofed) devices are never aggregated. A compromised peer gains nothing by reporting itself stalled: it is then left out, which only lowers $K_{\mathrm{eff}}$, and below two peers the common part is zero. When $f\ge K_{\mathrm{eff}}/2$ part (a) fails, and only Theorem~\ref{thm:contain} remains.
 
@@ -617,18 +586,16 @@ B benign traffic is stationary and an attacker injects traffic distributed exact
 rule sees the same observations, so a rule that keeps false alarms bounded in A for every
 $\norm{v}\le\nu$ moves the detector by up to $\nu$ per cycle in B.
 \end{proposition}
-Peers remove \emph{common} drift from the dilemma but not device-only drift; FOA puts the remaining
-trade-off in one rate $B$. The tether makes it strict: unlike v1, FOA saves no headroom an attacker could spend. Under device-only drift FOA raised \AblIdioFOAFPR\ false alarms on the drifting device
-against \AblIdioVOneFPR\ for v1; we accept this cost rather than raise $B$.
+Peers remove \emph{common} drift from the dilemma but not device-only drift; FOA puts the remaining trade-off in one rate $B$ and, through the tether, saves no headroom an attacker could spend (Section~\ref{sec:live}).
 
 \section{Implementation and Experimental Setup}\label{sec:setup}
-\textbf{Tools.} A Python~3 simulator (NumPy, scikit-learn) implements the detectors, FOA, eight baselines, every attacker and paired attacker-free controls; the rule is also written as about 500 lines of heap-free C99, checked against Python cycle by cycle and run on ESP8266 boards to measure its cost, with an INA226 sensor for power. \textbf{Fleets.} The main fleet has the nine N-BaIoT devices, each listening to all devices of
+\textbf{Tools.} A Python~3 simulator (NumPy, scikit-learn) implements the detectors, FOA, nine baselines, every attacker and paired attacker-free controls; the rule is also written as about 500 lines of heap-free C99, checked against Python cycle by cycle and run on ESP8266 boards to measure its cost, with an INA226 sensor for power. \textbf{Fleets.} The main fleet has the nine N-BaIoT devices, each listening to all devices of
 other vendors (seven or eight peers); a twelve-device fleet (three instances of four models) tests the
 monoculture botnet, and the CESNET fleet is twelve addresses of one institution. A cycle has 200 samples
-per device and a run 240 cycles. Three ESP8266 boards run the C code with a 7.8\,s cycle, exchanging proposals over ESP-NOW in place of gateway memory; a laptop plays the attacker.
+per device and a run 240 cycles. Three ESP8266 boards ran v1 in C with a 7.8\,s cycle, exchanging proposals over ESP-NOW; the final rule ran on an ESP32 gateway serving five ESP8266 devices with a 10\,s cycle (Section~\ref{sec:hw}); a laptop plays the attacker.
 
 \textbf{Traffic and drift.} N-BaIoT~\cite{nbaiot} gives real benign, Mirai and BASHLITE traffic of two
-doorbells, a thermostat, a baby monitor, four cameras and a webcam. The first 20\% of each benign
+doorbells, a thermostat, a baby monitor, four cameras and a webcam. The earliest 20\% of each benign
 capture calibrates the detector; attack traffic is split into a pool the poisoner draws from and a
 disjoint held-out set on which detection is measured. Honest drift scales the packet rate by $g$, adds
 $b$ bytes per packet (a tunnel) and scales jitter by $h$: \emph{strong} shared drift ($g=64$, $b=240$,
@@ -636,7 +603,7 @@ $h=11.4$, cycles 40 to 160), \emph{moderate} shared drift, and \emph{device-only
 share $p\in\{0.1,\dots,0.4\}$, the \emph{boundary} poisoner (the classic boiling frog) pulls benign
 points toward the attack until they sit just inside the alarm radius; the \emph{core} poisoner keeps them
 inside the core, where our rule learns; the \emph{mimicry} poisoner shifts copies of the victim's own
-traffic toward the attack, which looks like drift. We also run botnets, the freeze attack, compromised
+traffic toward the attack, which looks like drift; two adaptive variants of it move along the peers' consensus when that leads toward the attack (\emph{aligned}) or rotate through several directions that all lead to it (\emph{multi-direction}). We also run botnets, the freeze attack, compromised
 peers, spoofed devices and silent devices.
 
 \textbf{Baselines} share the detector and proposal and differ only in how it is applied: \emph{static} never adapts; \emph{naive} learns from all accepted traffic; the
@@ -647,7 +614,7 @@ rate (Kloft and Laskov); the \emph{DriftXpert-style gate} skips them while alarm
 their moving average; \emph{CIoTA-style} applies the median of same-model proposals; \emph{TOA} is our earlier rule, handed the true attack signature in advance.  (re-implemented update ideas, not full systems). \textbf{Protocol and metrics.} Design choices were made on development seeds 0 and 1; every
 number reported uses held-out seeds 2 to 11 (Table~\ref{tab:params}). A victim counts as compromised
 only if its attacker-free twin run still flags at least half the target attack, so drift alone is not
-counted; time to compromise (TTC) is the first such cycle and the false-alarm rate (FPR) is the share of
+counted; time to compromise (TTC) is the earliest such cycle, counted from the attack start, and the false-alarm rate (FPR) is the share of
 held-out benign samples that alarm. Devices whose attack sits under 1.3 alarm radii out serve only as peers.
 
 \begin{table}[t]
@@ -678,23 +645,23 @@ Calibration gaps & 9, 9, 9, 13 ticks & Avoids aliasing with 200\,ms telemetry \\
 Under strong shared drift with no attacker (Table~\ref{tab:liveness}, Fig.~\ref{fig:liveness}), a static
 detector reaches \StrongStaticFPR\ false alarms and gates that pause learning \GateFleetFPR. FOA ends at
 \FOAFleetFPR, level with the rules that apply every accepted batch (naive learning, the RTTAD-style update and the DriftXpert-style gate, \NaiveFleetFPR\ to \AutoFleetFPR), which are the rules the poisoners beat most often (Section~\ref{sec:safety}). The price is device-only drift, admitted at rate $B$ (\FOAIdioFPR\ against
-\AutoIdioFPR), the trade-off of Proposition~\ref{prop:frontier}. When strong shared drift and device-only drift come together, the drifting device keeps \AblBothFOAFPR\ false alarms (v1: \AblBothVOneFPR). A sweep of $B$ confirms the trade-off: with
+\AutoIdioFPR), the trade-off of Proposition~\ref{prop:frontier}. When strong shared drift and device-only drift come together on the one device we ran, the Ecobee thermostat, which FOA follows even alone, it keeps \AblBothFOAFPR\ false alarms (v1: \AblBothVOneFPR); on victims whose own drift is larger the combination still costs FOA 54.8\% (Table~\ref{tab:ablation}). A sweep of $B$ confirms the trade-off: with
 $B\le$\SweepSafeMaxB\ no victim was compromised, at $B=0.02$ 42\% were and at $B=0.04$ \SweepCompHigh, while device-only
 false alarms fell only from \SweepIdioLow\ to \SweepIdioHigh\ as $B$ grew to 0.02, and to 3\% at $B=0.04$. 
 
-\begin{figure*}[t]
+\begin{figure}[t]
 \centering
-\includegraphics[width=0.54\textwidth]{figures/fig_liveness.pdf}
+\includegraphics[width=\columnwidth]{figures/fig_liveness.pdf}
 \caption{False alarms with no attacker (10 held-out seeds; lower is better). FOA follows shared drift (a, b) through the consensus and admits device-only drift (c) only at rate $B$ (Proposition~\ref{prop:frontier}).}
 \label{fig:liveness}
-\end{figure*}
+\end{figure}
 
-\begin{figure*}[t]
+\begin{figure}[t]
 \centering
-\includegraphics[width=0.52\textwidth]{figures/fig_theory.pdf}
+\includegraphics[width=\columnwidth]{figures/fig_theory.pdf}
 \caption{Theory checks on a synthetic fleet. (a) Earliest compromise against the budget slope, with the bound of Corollary~\ref{cor:ttc}; FOA was never compromised within 500 cycles (arrows). (b) Share of runs in which a device cannot follow its own drift at rate $v$ (columns), by slope $B$ (rows); blank: followed. (c) Worst consensus bias with a fraction $\gamma=f/K$ of compromised peers against Theorem~\ref{thm:byz}.}
 \label{fig:theory}
-\end{figure*}
+\end{figure}
 
 \begin{table}[t]
 \centering
@@ -725,28 +692,19 @@ Without drift most rules resist (FOA \NoDriftFOAComp, RTTAD-style \NoDriftAutoCo
 (Table~\ref{tab:compare}, Fig.~\ref{fig:headline}), FOA is \textbf{never compromised by the boundary
 poisoner}, against \AutoBoundaryComp\ for the RTTAD-style update (\AutoBoundaryCompHigh\ at share 0.4).
 Over all attackers FOA is compromised in \FOAComp\ of runs, \textbf{about 23 times less often} than the
-RTTAD-style update (\AutoComp) and \textbf{less often than every other rule}, including TOA, which is handed the attack signature in advance (\TOAComp). Its false alarms after drift equal the RTTAD-style update's; the gates that lose fewer victims than that update raise 12 to 22\%. Fig.~\ref{fig:frog} shows the boiling
-frog in action: a lone device and the DriftXpert-style gate are walked down to 0\% detection of
+RTTAD-style update (\AutoComp) and less often than every other rule. \textbf{No other rule came close: even TOA, handed the attack signature in advance, lost \TOAComp.} Its false alarms after drift equal the RTTAD-style update's; the other rules that lose fewer victims than that update either raise 11.7 to 32.7\% false alarms or, like naive learning, still lose 35\%. Fig.~\ref{fig:frog} shows the boiling
+frog in action: the RTTAD-style update and the DriftXpert-style gate are walked down to 0\% detection of
 the target attack, while FOA keeps detecting all of it (never below 99.9\%) with victim false alarms of about 1.4\%. In the 16 of 840 runs where FOA fell it
-took about 3.5 times as long (median TTC \FOAMedTTC\ cycles against \AutoMedTTC). Core and mimicry attackers at share 0.4 still win on \FOACoreHigh\ and \FOAMimicHigh\ of victims: the core poisoner only on the two Provision cameras, the mimicry poisoner only on the Samsung webcam. Ablations confirm each piece: without
-the residual budget \AblFullComp\ of victims fall, discarding the residual as CIoTA does raises fleet
-false alarms to \AblDiscardFPR, and a mean-based agreement raises them more than tenfold (\AblMeanLamFPR\ against
-\AblFOAFPR).
+took about 3.5 times as long (median TTC \FOAMedTTC\ cycles against \AutoMedTTC). Core and mimicry attackers at share 0.4 still win on \FOACoreHigh\ and \FOAMimicHigh\ of victims: the core poisoner only on the two Provision cameras, the mimicry poisoner only on the Samsung webcam. Section~\ref{sec:ablation} removes each component in turn.
 
-\textbf{Two earlier versions.} We kept two earlier versions of the rule as ablations. v1 bounded the
-accumulated residual by $(B_0+Bt)\rho$ with $t$ counted from enrolment, and the common part the same way;
-v2 as first frozen already had the tethers but capped the agreement at 1, used a residual width of 0.1 and
-let the common channel widen the spread. With the attack hidden in strong drift (Table~\ref{tab:compare})
-the final rule was compromised in \AblThreeFOAComp\ of runs, v2 as first frozen in \AblThreeLamOneComp\ and v1 in \AblThreeVOneComp,
-with fleet false alarms of \AblThreeFOAFPR, \AblThreeLamOneFPR\ and \AblThreeVOneFPR. When the infected device poisoned itself
-(Section~\ref{sec:selfpoison}) the figures were \AblSixteenFOAComp, \AblSixteenLamOneComp\ and \AblSixteenVOneComp: v2 as first frozen was
-slightly harder to beat there, the cost of the wider residual width. v1 followed device-only drift better (\AblIdioVOneFPR\ against \AblIdioFOAFPR\
-false alarms) for the same reason it was weaker against old devices (Section~\ref{sec:age}). The held-out rerun of v2 exposed stalled peers in the four-device fleet and a compromise through the common spread channel in the twelve-device botnet; both also appear on the development seeds, where we fixed them (agreement cap \LamMax, no spread growth through the common channel) and widened the residual to 0.3 for the Isolation Forest and Kitsune. No setting was chosen on held-out seeds, and every FOA number uses the final rule.
+\textbf{Earlier versions.} v1 bounded the residual by $(B_0+Bt)\rho$ with $t$ counted from enrolment; v2, the rule as frozen before the held-out runs, had the tethers but capped the agreement at 1, used a residual width of 0.1 and let the common channel widen the spread. Under strong drift the final rule, v2 and v1 were compromised in \AblThreeFOAComp, \AblThreeLamOneComp\ and \AblThreeVOneComp\ of runs at \AblThreeFOAFPR, \AblThreeLamOneFPR\ and \AblThreeVOneFPR\ fleet false alarms, and under self-poisoning (Section~\ref{sec:selfpoison}) in \AblSixteenFOAComp, \AblSixteenLamOneComp\ and \AblSixteenVOneComp; v2's narrower residual made it slightly harder to beat there, and v1 followed device-only drift better (\AblIdioVOneFPR\ against \AblIdioFOAFPR) for the reason it was weaker on old devices (Section~\ref{sec:age}). The held-out v2 runs exposed stalled peers in the four-device fleet and a spread compromise in the twelve-device botnet; both also appear on the development seeds, where we fixed them (agreement cap \LamMax, no spread growth through the common channel, residual width 0.3). No setting was chosen on held-out seeds, and every FOA number uses the final rule.
+
+\textbf{A four-device fleet.}\label{sec:scale4} Under strong drift with a boundary poisoner on each device in turn, FOA was compromised in \FourCompFOA\ of runs against \FourCompAuto\ for the RTTAD-style update, and the other devices kept \FourFPRAttFOA\ false alarms (RTTAD-style \FourFPRAttAuto, WARDEN-style \FourFPRAttFrozen). With three peers, one poisoned peer bends the consensus and the fast-drifting Danmini camera needs more than it offers: with the agreement capped at 1 (v2) its core emptied, it stopped learning, and an attacked device's peers reached \FourFPRAttLamOne\ false alarms. Letting the agreement reach $\Lambda$ removes this.
 
 \begin{figure*}[t]
 \centering
 \includegraphics[width=0.58\textwidth]{figures/fig_headline.pdf}
-\caption{Poisoning hidden in strong shared drift (7 victims, 10 held-out seeds; lower is better in a, b). (a) Boundary attacker: FOA is never compromised; the DriftXpert-style gate coincides with the RTTAD-style update. (b) Compromise against false alarms: FOA alone is low on both. (c) Mean detection of the target attack.}
+\caption{Poisoning hidden in strong shared drift (7 victims, 10 held-out seeds; lower is better in a, b). (a) Boundary poisoner: FOA is never compromised; the DriftXpert-style gate coincides with the RTTAD-style update. (b) Compromise against false alarms: FOA alone is low on both. (c) Mean detection of the target attack.}
 \label{fig:headline}
 \end{figure*}
 
@@ -786,11 +744,11 @@ Per attacker (Fig.~\ref{fig:compare}), only naive learning is lower under mimicr
 \end{figure}
 
 \subsection{Ablation of FOA's Components}\label{sec:ablation}
-We removed or replaced one component at a time (Table~\ref{tab:ablation}; nine-device fleet, strong shared drift, victims 0, 4 and 8, held-out seeds 2 to 11, 30 runs per cell, the final rule's settings otherwise). Two tests were run for every variant: a boundary poisoner holding 30\% of the victim's traffic, and an attacker-free run in which the victim alone drifts strongly (a static detector raises about 59\% false alarms on it). \textbf{Each of FOA's two channels is needed for one of the two goals.} Applying the device-only residual in full, with no budget, handed every attack to the poisoner (100\% compromised); every variant that kept the tethered residual was never compromised. Removing the peers, or the agreement weight that decides how much of the peers' change a device takes, kept the victims safe but left the fleet unable to follow the shared drift: 39.8\% and 6.9\% fleet false alarms against FOA's 0.5\%. Discarding the residual instead, so that a device follows only what its peers share (the CIoTA-style choice), raised fleet false alarms to 6.4 to 10.2\%. The agreement cap matters against adaptive attackers: with the cap at 1, as in v2 when first frozen, aligned, mimicry and multi-direction attackers won 16.7 to 26.7\% of runs, against 0 to 3.3\% for FOA and 33.3\% for the RTTAD-style update. The aggregator, the significance weight, the common budget and the spread width did not change these outcomes here; the mean, which here even let the drifting victim follow, gives way once peers are compromised (Section~\ref{sec:aggr}). The victim's own drift is the case FOA gives up by design (Proposition~\ref{prop:frontier}): FOA still alarmed on 54.8\% of that victim's tail, and choosing two or three peers from other vendors instead of all of them lowered this to 13.6\%. We did not adopt that setting, since it was found on held-out seeds. On the boards the same split shows: FOA v1, whose residual budget grows with age, was compromised in every young-device poisoning run while FOA was not (Section~\ref{sec:hw}).
+We removed or replaced one component at a time (Table~\ref{tab:ablation}; strong shared drift, victims 0, 4 and 8, held-out seeds, 30 runs per cell): a boundary poisoner at share 0.3, and an attacker-free run in which the victim alone drifts strongly (a static detector raises about 59\% false alarms on it). \textbf{Each of FOA's two channels serves one goal.} Applying the residual in full lost every run, and every variant that kept the tethered residual lost none. Without peers or without the agreement weight the fleet could not follow shared drift (39.8\% and 7.3\% fleet false alarms in the attack runs against 0.5\%), and discarding the residual, as CIoTA does, raised them to 6.4 to 10.2\%. With the agreement capped at 1 (v2), aligned, mimicry and multi-direction attackers won 16.7 to 26.7\% of runs, against 0 to 3.3\% for FOA and 33.3\% for the RTTAD-style update. The aggregator, the significance weight, the common budget and the spread width changed nothing here; the mean, which here even let the drifting victim follow, gives way once peers are compromised (Section~\ref{sec:aggr}). The victim's own drift is the cost FOA accepts (Proposition~\ref{prop:frontier}): 54.8\% victim false alarms, or 13.6\% with two or three other-vendor peers, a setting found on held-out seeds and therefore not adopted.
 
 \begin{table}[t]
 \centering
-\caption{Ablation (nine devices, strong shared drift, held-out seeds, 30 runs per cell): runs compromised by a boundary poisoner at share 0.3, fleet false alarms in the attack runs, and fleet and victim false alarms when the victim alone drifts, with no attacker}
+\caption{Ablation (nine devices, strong shared drift, held-out seeds, 30 runs per cell): runs compromised by a boundary poisoner at share 0.3, fleet false alarms in the attack runs, and fleet and victim false alarms when the victim alone drifts, with no attacker. Victims 0, 4 and 8 only, so values differ from Tables~\ref{tab:liveness} and~\ref{tab:compare}}
 \label{tab:ablation}
 \scriptsize\setlength{\tabcolsep}{3pt}
 \begin{tabular}{@{}lcccc@{}}
@@ -817,14 +775,7 @@ All peers / 3 random & 0\% & 0.5 / 0.8\% & 0.5\% & 44.4 / 14.1\% \\
 \end{table}
 
 \subsection{Attack Start Versus Device Age}\label{sec:age}
-Every other simulated attack starts at cycle 40, when the device is young, but v1's budgets grew with age, so a device that had learned quietly for hours held headroom an attacker could spend at once. Each run walks the same streams over
-640 cycles and starts the same 200-cycle attack (the three poisoners, shares 0.1 to 0.4, every victim)
-either at cycle 40 (young) or at cycle 440 (old), with no drift or with the strong shared drift of cycles
-40 to 160, which for the old arm ends 280 cycles before the attack (Table~\ref{tab:age}, Fig.~\ref{fig:age}).
-Under v1 an old device after strong drift was compromised in \AgeVOneCompStrongOld\ of runs, after a median
-of \AgeVOneTTCStrongOld\ cycles: the attacker spent the saved headroom at once.
-FOA lost \AgeFOACompStrongOld\ of these runs, fewer than when the same devices were young, and took longer to fall than v1 or the RTTAD-style update without drift. v2 as first frozen, with its narrow residual width, lost no old device; the wider width the other detectors needed (Table~\ref{tab:params}) costs the
-\AgeFOACompStrongOld\ here.
+v1's budgets grew with age, so a device that had learned quietly for hours held headroom an attacker could spend at once. Each run walks the same streams for 640 cycles and starts the same 200-cycle attack (the three poisoners, shares 0.1 to 0.4, every victim) at cycle 40 (young) or 440 (old), with no drift or with the strong shared drift of cycles 40 to 160, which for the old arm ends 280 cycles before the attack (Table~\ref{tab:age}, Fig.~\ref{fig:age}). After strong drift v1 lost \AgeVOneCompStrongOld\ of old devices after a median of \AgeVOneTTCStrongOld\ cycles: the saved headroom was spent at once. FOA lost \AgeFOACompStrongOld, fewer than when the same devices were young and fewer than every baseline, and without drift it took longer to fall (\AgeFOATTCNoneOld\ cycles) than v1 (\AgeVOneTTCNoneOld) or the RTTAD-style update (\AgeAutoTTCNoneOld). v2 lost no old device after strong drift; the wider residual width the other detectors needed (Table~\ref{tab:params}) costs FOA this \AgeFOACompStrongOld.
 
 \begin{table}[t]
 \caption{Attack start versus device age: victims compromised (\%), median cycles from the attack start to
@@ -840,7 +791,7 @@ RTTAD-style update & \AgeAutoCompStrongYoung & \AgeAutoCompStrongOld & \AgeAutoT
 Alarm switch-off & \AgeKLCompStrongYoung & \AgeKLCompStrongOld & \AgeKLTTCStrongOld & \AgeKLFPRStrongOld & \AgeKLCompNoneOld & \AgeKLTTCNoneOld \\
 WARDEN-style reserve & \AgeFrozenCompStrongYoung & \AgeFrozenCompStrongOld & \AgeFrozenTTCStrongOld & \AgeFrozenFPRStrongOld & \AgeFrozenCompNoneOld & \AgeFrozenTTCNoneOld \\
 FOA v1 (age-grown) & \AgeVOneCompStrongYoung & \AgeVOneCompStrongOld & \AgeVOneTTCStrongOld & \AgeVOneFPRStrongOld & \AgeVOneCompNoneOld & \AgeVOneTTCNoneOld \\
-FOA v2 as first frozen & \AgeLamOneCompStrongYoung & \AgeLamOneCompStrongOld & \AgeLamOneTTCStrongOld & \AgeLamOneFPRStrongOld & \AgeLamOneCompNoneOld & \AgeLamOneTTCNoneOld \\
+FOA v2 & \AgeLamOneCompStrongYoung & \AgeLamOneCompStrongOld & \AgeLamOneTTCStrongOld & \AgeLamOneFPRStrongOld & \AgeLamOneCompNoneOld & \AgeLamOneTTCNoneOld \\
 \textbf{FOA} & \AgeFOACompStrongYoung & \AgeFOACompStrongOld & \AgeFOATTCStrongOld & \AgeFOAFPRStrongOld & \AgeFOACompNoneOld & \AgeFOATTCNoneOld \\
 \bottomrule
 \end{tabular}
@@ -849,29 +800,23 @@ FOA v2 as first frozen & \AgeLamOneCompStrongYoung & \AgeLamOneCompStrongOld & \
 \begin{figure*}[t]
 \centering
 \includegraphics[width=0.6\textwidth]{figures/fig_age.pdf}
-\caption{Attack start versus device age: the same 200-cycle attack starts at cycle 40 (young) or 440 (old), with no drift or after the strong shared drift of cycles 40 to 160 (10 held-out seeds; lower is better). (a) Victims compromised. (b) Victim false alarms during the attack. FOA v1, whose budgets grew with age, lost old devices at once after strong drift; FOA's tethered budgets do not grow.}
+\caption{Attack start versus device age: the same 200-cycle attack starts at cycle 40 (young) or 440 (old), with no drift or after the strong shared drift of cycles 40 to 160 (10 held-out seeds; lower is better). (a) Victims compromised. (b) Victim false alarms during the attack.}
 \label{fig:age}
 \end{figure*}
 
 \subsection{Comparison with Recent Methods}\label{sec:recent}
-The rules above re-create the update policies of the 2026 defences. We also compared FOA with four published
+We also compared FOA with four published
 methods from 2024, re-implemented on the same detector state, data and seeds with their papers' default settings
-(their code has no licence, so we read it and wrote our own; every reconstruction choice is listed in the
-artifact). \textbf{MedBN}~\cite{medbn} adapts with median and MAD statistics, the robust statistic most often
+(reconstruction choices are listed in the artifact). \textbf{MedBN}~\cite{medbn} adapts with median and MAD statistics, the robust statistic most often
 proposed against poisoned test-time adaptation. \textbf{Adaptive-NAD}~\cite{adaptivenad} self-labels IoT traffic
-with a threshold learned from its own loss history (its public code lacks the module that computes the
-threshold, so we rebuilt it from how the code calls it). \textbf{Mateen}~\cite{mateen} detects distribution shift,
-asks a labeller about 1\% of the shifted traffic and keeps an ensemble of models; we give it two labellers, one
-fooled by crafted poison, which is built to look benign, and an oracle that recognises it.
+with a threshold learned from its own loss history (we rebuilt the threshold module its public code lacks). \textbf{Mateen}~\cite{mateen} detects distribution shift,
+asks a labeller about 1\% of the shifted traffic and keeps an ensemble of models; we give it a labeller that the crafted poison fools, and an oracle.
 \textbf{BALANCE}~\cite{balance} accepts a peer's update only when it lies close to the device's own, the closest
-published rule to FOA's peer step. TePA~\cite{tepa} poisons test-time adaptation by choosing samples that move the
-adapted statistics toward a target; our boundary attacker does the same for this detector, so we cite it for the
-threat model.
+published rule to FOA's peer step. TePA~\cite{tepa} poisons test-time adaptation as our boundary poisoner does, so we cite it for the threat model.
 
 Table~\ref{tab:recent} gives the held-out results. \textbf{Among rules that need no labels, FOA was compromised
-least when an attack hides inside drift} (E3) and when the infected device poisons itself (E16), and tied lowest under the cross-vendor botnet (E13): it is the only label-free rule at or near the lowest in all three. Only Mateen with an
-oracle labeller matched it, at nine labels per 1{,}000 samples, and at 41\% victim false alarms in E16; a labeller that the crafted poison fools leaves Mateen compromised far more often. A median over one device's own traffic does not stop a poisoner who controls
-that traffic: MedBN lost more than the single-device rule even with no drift, because a 30 to 40\% share moves a median. FOA takes its median across other vendors' devices and
+least when an attack hides inside drift} (E3) and when the infected device poisons itself (E16), and tied lowest under the cross-vendor botnet (E13). With no labels FOA came within 0.8 points of Mateen with an oracle labeller (1.9 against 1.1\%), which used about 4{,}000 labels per run and raised 41\% victim false alarms in E16; a labeller that the crafted poison fools leaves Mateen compromised far more often. A median over one device's own traffic does not stop a poisoner who controls
+that traffic: MedBN lost more than the RTTAD-style update even with no drift, because a 30 to 40\% share moves a median. FOA takes its median across other vendors' devices and
 caps the device's own share.
 
 FOA did not win everywhere. BALANCE lost fewer victims with no drift (E2), and Adaptive-NAD matched FOA in E13 while BALANCE, which trusts infected peers, and MedBN lost most of those runs; Adaptive-NAD's weakness is the core poisoner, which wins
@@ -879,7 +824,7 @@ FOA did not win everywhere. BALANCE lost fewer victims with no drift (E2), and A
 
 \begin{table}[t]
 \centering
-\caption{Comparison with 2024 methods (held-out seeds): victims compromised (\%) with poisoning in strong drift (E3, 840 runs per rule), self-poisoning (E16, 840), no drift (E2, 840) and the cross-vendor botnet (E13, 1{,}200); false alarms (\%) under own drift (E1); labels per run. Lower is better.}\label{tab:recent}
+\caption{Comparison with 2024 methods (held-out seeds): victims compromised (\%) with poisoning in strong drift (E3, 840 runs per rule), self-poisoning (E16, 840), no drift (E2, 840) and the cross-vendor botnet (E13, strong drift, 600); false alarms (\%) under own drift (E1); labels per run. Lower is better.}\label{tab:recent}
 \scriptsize\setlength{\tabcolsep}{2.4pt}
 \begin{tabular}{@{}lrrrrrr@{}}
 \toprule
@@ -887,11 +832,11 @@ Rule & E3 & E16 & E2 & E13 & Own drift & Labels \\
 \midrule
 RTTAD-style update & 43.1 & 93.8 & 7.6 & 100.0 & 1.1 & 0 \\
 MedBN-style & 38.8 & 100.0 & 34.4 & 70.0 & 0.8 & 0 \\
-BALANCE-style & 18.2 & \textbf{39.4} & \textbf{3.5} & 59.8 & 1.1 & 0 \\
+BALANCE-style & 18.2 & 39.4 & \textbf{3.5} & 59.8 & 1.1 & 0 \\
 Adaptive-NAD-style & 8.3 & 56.2 & 7.1 & \textbf{0.0} & 1.1 & 0 \\
 Mateen-style, fooled labeller & 27.9 & 86.4 & 16.7 & 100.0 & 1.2 & 4{,}074 \\
 Mateen-style, oracle labeller & 1.1 & 5.2 & 0.0 & 0.0 & 1.2 & 4{,}092 \\
-\textbf{FOA} & \textbf{1.9} & 36.4 & 4.2 & \textbf{0.0} & 35.4 & 0 \\
+\textbf{FOA} & \textbf{1.9} & \textbf{36.4} & 4.2 & \textbf{0.0} & 35.4 & 0 \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -901,19 +846,18 @@ Mateen-style, oracle labeller & 1.1 & 5.2 & 0.0 & 0.0 & 1.2 & 4{,}092 \\
 poisons them together during strong drift (Fig.~\ref{fig:monoculture}). Same-model consensus survives
 one infected camera (\MonoCiotaOne), but with two or three the consensus \emph{is} the botnet and it is
 compromised in \MonoCiotaThree\ of runs. FOA with diverse peers is compromised in \MonoFOAThree\ at
-every $k$, because one exploit reaches at most three of its eleven peers, and keeps the fleet's false
+every $k$, because the botnet reaches none of a camera's nine other-model peers (and with all peers, at most three of eleven), and keeps the fleet's false
 alarms at 0.7 to 0.9\%. FOA restricted to same-model peers is not compromised either, but its fleet false
 alarms reach 28 to 34\%, so the diverse peer groups matter for liveness as much as for safety.
 
 \textbf{Cross-vendor}\label{sec:crossvendor}\textbf{.} A default-password botnet can reach every vendor. It infects the victim and $k$ of its 7 or 8 cross-vendor peers and poisons
 each infected device (boundary, share 0.3; 7 victims, 10 held-out seeds, 1{,}200 tasks;
-Fig.~\ref{fig:crossvendor}). With no drift no rule was compromised. Under strong drift (Fig.~\ref{fig:crossvendor}b) FOA was \textbf{never compromised at any $k$}, even when the botnet held every one of the victim's peers, and the victim kept detecting the whole target attack with about 1\% false alarms. Each infected device is poisoned toward its own scan traffic, so the infected peers' shifts do not agree on the victim's attack, and the common channel cannot widen the victim's spread. v1 held only up to three infected peers and then lost 9, 30, 47 and 76\% of victims for 4 to 7 (75\% with all eight); the RTTAD-style update and the DriftXpert-style gate lost every run, the alarm-rate switch-off 86\% (75\% at $k=8$), and the WARDEN-style reserve none, at the false alarms of Table~\ref{tab:liveness}. What still wins against FOA is a coordinated attack, in which compromised peers aim their proposals at the victim while a poisoner works on its traffic (Section~\ref{sec:gossipatk}).
+Fig.~\ref{fig:crossvendor}). With no drift none of the rules in Fig.~\ref{fig:crossvendor} was compromised. Under strong drift (Fig.~\ref{fig:crossvendor}b) FOA was \textbf{never compromised at any $k$}, even when the botnet held every one of the victim's peers, and the victim kept detecting the whole target attack with about 1\% false alarms. Each infected device is poisoned toward its own scan traffic, so the infected peers' shifts do not agree on the victim's attack, and the common channel cannot widen the victim's spread. v1 held up to three infected peers and then lost 9 to 76\% of victims; the RTTAD-style update and the DriftXpert-style gate lost every run, the alarm-rate switch-off 86\% (75\% at $k=8$), and the WARDEN-style reserve none, at the false alarms of Table~\ref{tab:liveness}.
 
 \begin{figure}[t]
 \centering
 \includegraphics[width=0.58\columnwidth]{figures/fig_monoculture.pdf}
-\caption{Monoculture botnet: $k$ of three same-model cameras are infected and poisoned together.
-Same-model consensus (CIoTA style) fails once the infected cameras are a majority of their model; FOA with diverse or all peers is never compromised, at 0.7 to 0.9\% and 1.0 to 1.5\% fleet false alarms. Lower is better.}
+\caption{Monoculture botnet: $k$ of three same-model cameras are infected and poisoned together. FOA with diverse or all peers is never compromised, at 0.7 to 0.9\% and 1.0 to 1.5\% fleet false alarms. Lower is better.}
 \label{fig:monoculture}
 \end{figure}
 
@@ -928,31 +872,31 @@ Same-model consensus (CIoTA style) fails once the infected cameras are a majorit
 On a gateway the likeliest poisoner is the infected device itself, which can hold most of its own
 traffic. We reran the three poisoners under strong drift with shares 0.5 to 0.9 (840 runs per rule;
 Table~\ref{tab:self}). Theorem~\ref{thm:contain} held in every cycle. FOA was compromised in 36\% of runs, \textbf{under 40\% of the rate} of the RTTAD-style update and
-the DriftXpert-style gate (94\%), fewer than the WARDEN-style reserve (45\%, at 22\% false alarms), and \textbf{the boundary poisoner never beat it}; when it fell it took almost twice as long. A device that holds most of its traffic also holds its core, so the core poisoner still wins some FOA runs, and mimicry is FOA's hardest attacker here.
+the DriftXpert-style gate (94\%), fewer than the WARDEN-style reserve (45\%, at 21\% fleet false alarms) and the fewest among the label-free rules of Table~\ref{tab:recent} (BALANCE-style 39.4\%), and \textbf{the boundary poisoner never beat it}; when it fell it took nearly three times as long (median 84 cycles from the attack start against 28.5). A device that holds most of its traffic also holds its core, so the core poisoner still wins some FOA runs, and mimicry is FOA's hardest attacker here.
 
 \begin{table}[t]
 \centering
-\caption{Infected device poisoning its own detector under strong drift: victims compromised (\%) by share (0.4: Table~\ref{tab:compare}'s runs) and by attacker over shares 0.5 to 0.9, and median cycles to compromise (TTC; higher is better). 840 runs per rule}\label{tab:self}
+\caption{Infected device poisoning its own detector under strong drift: victims compromised (\%) by share (0.4: Table~\ref{tab:compare}'s runs) and by attacker over shares 0.5 to 0.9, and median cycles from the attack start to compromise (TTC; higher is better). 840 runs per rule}\label{tab:self}
 \scriptsize\setlength{\tabcolsep}{2.2pt}
 \begin{tabular}{@{}lrrrrr|rrr|r@{}}
 \toprule
 Rule & 0.4 & 0.5 & 0.6 & 0.75 & 0.9 & Bnd. & Core & Mim. & TTC \\
 \midrule
-RTTAD-style & 68.1 & 89.5 & 95.2 & 95.2 & 95.2 & 100 & 100 & 81.4 & 69 \\
-DriftXpert-style & 68.1 & 89.5 & 95.2 & 95.2 & 95.2 & 100 & 100 & 81.4 & 69 \\
-WARDEN-style & 41.9 & 42.9 & 43.8 & 44.3 & 47.1 & 2.1 & 60.0 & 71.4 & 60 \\
-Switch-off & 61.9 & 75.2 & 81.0 & 74.3 & 76.2 & 85.7 & 85.7 & 58.6 & 69 \\
-\textbf{FOA} & \textbf{5.2} & \textbf{31.0} & \textbf{37.1} & \textbf{39.0} & \textbf{38.6} & \textbf{0.0} & \textbf{38.9} & 70.4 & \textbf{124} \\
+RTTAD-style & 68.1 & 89.5 & 95.2 & 95.2 & 95.2 & 100 & 100 & 81.4 & 28.5 \\
+DriftXpert-style & 68.1 & 89.5 & 95.2 & 95.2 & 95.2 & 100 & 100 & 81.4 & 28.5 \\
+WARDEN-style & 41.9 & 42.9 & 43.8 & 44.3 & 47.1 & 2.1 & 60.0 & 71.4 & 20 \\
+Switch-off & 61.9 & 75.2 & 81.0 & 74.3 & 76.2 & 85.7 & 85.7 & 58.6 & 29 \\
+\textbf{FOA} & \textbf{5.2} & \textbf{31.0} & \textbf{37.1} & \textbf{39.0} & \textbf{38.6} & \textbf{0.0} & \textbf{38.9} & 70.4 & \textbf{84} \\
 \bottomrule
 \end{tabular}
 \end{table}
 
 \subsection{Swapping the Detector or the Aggregator}\label{sec:iforest}
-FOA adapts a centre and spread, so it can wrap other detectors. We tried an Isolation Forest (64 trees) and a Kitsune-style autoencoder ensemble~\cite{kitsune} (feature clusters of at most five, one small autoencoder each, an output autoencoder), each trained at calibration and applied to samples mapped through the adapted centre and spread. Under strong drift with the three poisoners at share 0.3 (Table~\ref{tab:iforest}), with Kitsune \textbf{FOA was compromised least}, overall and by each poisoner, with false alarms within 0.1 point of the fewest. With the Isolation Forest FOA has the lowest false alarms and is compromised least by the core poisoner, but overall about as often as the single-device rule (v1: 10.5\%). The difference is one camera: FOA keeps the second Provision camera, which the single-device rule loses in 33\% of runs, but loses the first in 47\%; both lose the Samsung webcam and a SimpleHome camera in 33 to 40\%. The residual budget still caps the centre's movement, but the step from movement to evasion holds only for the centroid detector. Before drift every rule raised 2.7 to 2.9\% false alarms with Kitsune and 1.5 to 1.6\% with the Isolation Forest; the 24 to 55\% and 39 to 54\% we first saw after drift came from the spread ratchet of Section~\ref{sec:hw}, which the coverage floor removes.
+FOA adapts a centre and spread, so it can wrap other detectors. We tried an Isolation Forest (64 trees) and a Kitsune-style autoencoder ensemble~\cite{kitsune} (feature clusters of at most five, one small autoencoder each, an output autoencoder), each trained at calibration and applied to samples mapped through the adapted centre and spread. Under strong drift with the three poisoners at share 0.3 (Table~\ref{tab:iforest}), with Kitsune \textbf{FOA was compromised least}, overall and by each poisoner, with false alarms within 0.1 point of the fewest. With the Isolation Forest FOA has the lowest false alarms and is compromised least by the core poisoner, but overall about as often as the RTTAD-style update (17.1 against 15.2\%). The difference is one camera: FOA keeps the second Provision camera, which that update loses in 33\% of runs, but loses the other in 47\%; both lose the Samsung webcam and a SimpleHome camera in 33 to 40\%. The residual budget still caps the centre's movement, but the step from movement to evasion holds only for the centroid detector. Before drift every rule raised 2.7 to 2.9\% false alarms with Kitsune and 1.5 to 1.6\% with the Isolation Forest; the 24 to 55\% and 39 to 54\% seen after drift without the floor were the spread ratchet (Section~\ref{sec:hw}).
 
 \begin{table}[t]
 \centering
-\caption{FOA with two other detectors under strong drift (5 held-out seeds, 7 victims, 555 runs each).
+\caption{FOA with two other detectors under strong drift (5 held-out seeds, 7 victims, 105 attacked runs per rule).
 Compromised: victims compromised by the attack (attacker-free twin as control). False alarms: fleet,
 no attacker, end of run. Lower is better.}
 \label{tab:iforest}
@@ -981,7 +925,7 @@ FOA & \textbf{5.7} & \textbf{17.1} & \textbf{17.1} & \textbf{13.3} & 2.5 \\
 \end{tabular}
 \end{table}
 
-\textbf{Replacing the peer aggregator.}\label{sec:aggr} We replaced FOA's geometric median by Krum, the coordinate median, the trimmed mean and an FLTrust-style rule~\cite{krum,yinmedian,fltrust}, changing nothing else: same tethers, abstention, agreement, floor and seeds (held-out seeds 2 to 11, no tuning; Krum tolerates $\lfloor(n-3)/2\rfloor$ Byzantine inputs, the trimmed mean drops a quarter from each end, and the FLTrust-style variant uses the device's own proposal as the root update, which we have in place of a server's clean data). Table~\ref{tab:aggr} gives the result on the Byzantine experiments (strong drift, seven peers of the victim, $f$ of them compromised; E6) and on the Byzantine peers together with a traffic poisoner (E6b).
+\textbf{Replacing the peer aggregator.}\label{sec:aggr} We replaced FOA's geometric median by Krum, the coordinate median, the trimmed mean and an FLTrust-style rule~\cite{krum,yinmedian,fltrust}, changing nothing else: same tethers, abstention, agreement, floor and seeds (held-out seeds 2 to 11, no tuning; Krum tolerates $\lfloor(n-3)/2\rfloor$ Byzantine inputs, the trimmed mean drops a quarter from each end, and the FLTrust-style root is the device's own proposal). Table~\ref{tab:aggr} gives the result on the Byzantine experiments (strong drift, seven peers of the victim, $f$ of them compromised; E6) and on the Byzantine peers together with a traffic poisoner (E6b).
 
 \begin{table}[t]
 \centering
@@ -1002,9 +946,7 @@ Plain mean & 0.8 & 40.4 & 30.9 & 37.0 & 0.0\% \\
 \end{tabular}
 \end{table}
 
-\textbf{Safety does not depend on the aggregator.} No aggregator was compromised in any E6 run or in the cross-vendor botnet (E13): the tethers bound the movement whatever the aggregate is (Theorem~\ref{thm:contain}), even for the plain mean. The aggregator changes liveness: the mean fails with one compromised peer, the trimmed mean and coordinate median at three, and the FLTrust-style variant is noisy with few compromised peers because the device's own proposal is a poor root. \textbf{Krum was best on liveness here}, and in E6b it was never compromised. The 0.0\% E6b rows of the trimmed mean, FLTrust-style and mean are not wins: their fleet false alarms are 21 to 37\%. With four compromised peers every aggregator reaches 25 to 31\% false alarms.
-
-We did not change FOA after seeing this, because it came from held-out seeds (Section~\ref{sec:setup}); Krum is the leading candidate for a next version, to be tuned and reported as one.
+\textbf{Safety does not depend on the aggregator.} No aggregator was compromised in any E6 run or in the cross-vendor botnet (E13): the tethers bound the movement whatever the aggregate is (Theorem~\ref{thm:contain}), even for the plain mean. The aggregator changes liveness: the mean fails with one compromised peer, the trimmed mean and coordinate median at three, and the FLTrust-style variant is noisy with few compromised peers because the device's own proposal is a poor root. \textbf{Krum was best on liveness here}, and in E6b it was never compromised. The 0.0\% E6b rows of the trimmed mean, FLTrust-style and mean are not wins: their fleet false alarms are 21 to 37\%. With four compromised peers every aggregator reaches 25 to 31\% false alarms. We did not switch to Krum, since this came from held-out seeds; it is the leading candidate for a next version.
 
 \subsection{The Freeze Attack}\label{sec:freeze}
 An attacker sends loud decoys (attack packets at twice the alarm radius) to one device from cycle 40 to
@@ -1012,14 +954,14 @@ An attacker sends loud decoys (attack packets at twice the alarm radius) to one 
 switch-off closes when the decoys arrive, drift moves on without it, and the alarm rate stays high after
 the attacker leaves, so it never reopens: the device ends at \KLFrozenFPR\ false alarms against
 \KLCleanFPR\ without the attacker, at every decoy share from 5\%. The DriftXpert-style gate, whose reference average rises with the decoys, reopened only partly (\ORFrozenFPR\ against 0\% at share 0.1, 25\% at 0.2). \textbf{FOA's
-false alarms are unchanged} (\FOAFreezeFPR\ with and without the attacker, at every share), as
+false alarms are unchanged} (\FOAFreezeFPR\ with and without the attacker, at every share, while the alarm-rate switch-off ends at \KLFrozenFPR), as
 Property~\ref{prop:freeze} predicts, and the decoys cost FOA no detection: every victim still caught its
 target attack at the end of every run. Of the other rules only the DriftXpert-style gate lost detection,
 on 4\% of attacked runs.
 
 \begin{figure*}[t]
 \centering
-\includegraphics[width=0.95\textwidth]{figures/fig_freeze.pdf}
+\includegraphics[width=0.78\textwidth]{figures/fig_freeze.pdf}
 \caption{Freeze attack, every rule with the coverage floor. (a) False alarms on the targeted device; decoys from cycle 40 to 100 (10\% share),
 honest drift from 40 to 160. Dotted: same rule, no attacker. (b) False alarms over the last 40 cycles
 by decoy share (lower is better): the alarm-rate switch-off never reopens, while FOA's false alarms are unchanged at every share.}
@@ -1028,14 +970,12 @@ by decoy share (lower is better): the alarm-rate switch-off never reopens, while
 
 \subsection{Attacks Through Other Devices}\label{sec:gossipatk}
 \textbf{Compromised peers} (Fig.~\ref{fig:gossip}a). Up to four of a victim's seven or eight
-peers submit any proposal the attacker likes, more than an infected device can achieve through its
-traffic. Alone they compromised no victim (\ByzAloneMax): the victim's traffic does not back what they
+peers submit any proposal the attacker likes. Alone they compromised no victim (\ByzAloneMax): the victim's traffic does not back what they
 send, so its agreement stays low. Together with a traffic poisoner they won in \ByzTO, \ByzTH\ and \ByzTF\ of runs with 1, 3 and 4 compromised peers, against \ByzAuto\
 for the RTTAD-style update under the poisoner alone, but four compromised peers raised the fleet's false alarms to 31\%; this coordinated attack is the case that still beats FOA.
 Against the victim with seven peers, even five compromised peers, past the point where the geometric median breaks down, won in \ByzV\ of runs under strong drift; v1 lost 90 to 100\% of these runs from three compromised peers on. Their frames also claim a wider spread, which v1 applied through the common channel and the final rule does not. \textbf{Spoofed devices.} Twelve unenrolled fake devices pushing proposals toward the attack were ignored (\SybilFOA\
-compromised); counted, they failed here too (\SybilNoHMAC), but would act as compromised peers. Spoofing an enrolled address only adds traffic to that device, the compromised-peer case. \textbf{Silent devices} (Fig.~\ref{fig:gossip}b). Devices that sleep, go
-offline or send too little give no proposal in that cycle. No victim was compromised at any rate of
-silence, and fleet false alarms stayed at \LossNoneFPR\ to \LossHalfFPR\ up to half of the peers silent; with 90\% silent FOA falls back to its residual budget and false alarms rise to 26.5\%.
+compromised); counted, they failed here too (\SybilNoHMAC), but would act as compromised peers. Spoofing an enrolled address is the compromised-peer case. \textbf{Silent devices} (Fig.~\ref{fig:gossip}b). Sleeping, offline or quiet devices give no proposal. No victim was compromised at any rate of
+silence, and fleet false alarms stayed at \LossNoneFPR\ with up to 70\% of the peers silent; with 90\% silent FOA falls back to its residual budget and false alarms rise to 26.5\%.
 
 \begin{figure}[t]
 \centering
@@ -1049,9 +989,7 @@ CESNET-TimeSeries24~\cite{cesnet} gives 40 weeks of daily statistics for twelve 
 compromised in \CesNaiveComp\ of runs, the RTTAD-style update and the alarm-rate switch-off in
 \CesAutoComp, and \textbf{FOA never} (Fig.~\ref{fig:cesnet}).
 
-\textbf{Why the static detector first raised fewer false alarms, and the fix.} Without the floor the
-static detector (\CesStaticFPR) beat every adaptive rule except naive learning: CESNET's daily traffic repeats itself, so every core-learning rule shrinks its normal region, the spread ratchet of Section~\ref{sec:hw}. With the coverage floor (Table~\ref{tab:cesfloor}), \textbf{FOA matched the static detector} and \textbf{was never compromised},
-while the RTTAD-style update, at the same false alarms, was compromised in 18\% of runs. The WARDEN-style reserve is also safe here, but it raises 59.3\% false alarms under strong drift and the static detector 78.3\%; CESNET's drift is mild.
+\textbf{The coverage floor.} Without it the static detector (\CesStaticFPR) beat every adaptive rule except naive learning, because CESNET's daily traffic repeats and every core-learning rule shrinks its normal region (the spread ratchet of Section~\ref{sec:hw}). With the floor (Table~\ref{tab:cesfloor}) \textbf{FOA raised fewer false alarms than the static detector} (\CesFOAFPR\ against \CesStaticFPR) and \textbf{was never compromised}, while the RTTAD-style update, at the same false alarms, was compromised in 18\% of runs. The WARDEN-style reserve is also safe here, but under strong N-BaIoT drift it raises 21.6\% false alarms (Table~\ref{tab:liveness}); CESNET's drift is mild.
 
 \begin{table}[t]
 \centering
@@ -1080,7 +1018,7 @@ FOA & 8.0 & \textbf{5.3} & \textbf{0.0} & \textbf{0.0} \\
 \label{fig:cesnet}
 \end{figure}
 
-\textbf{Nine more institutions.} CESNET covers 283 institutions. We repeated the experiment on every institution of the 1,000-address sample with at least 12 active addresses (nine, A to I; rule fixed before any run: 12 or more ten-minute slots on at least 100 days and on 14 of the 28 calibration days), taking its 12 most active addresses as a fleet. Each fleet has its own calibration space, and victims are the addresses whose scanner traffic lies at least 1.3 alarm radii out (101 of the 108 addresses). Over 1,010 attacked runs per rule (5 held-out seeds, shares 20\% and 40\%), \textbf{FOA was never compromised in any institution} (Fig.~\ref{fig:cesnetmulti}), as was the WARDEN-style reserve, which here costs no more false alarms because CESNET's drift is mild. The RTTAD-style update, the DriftXpert-style gate and the alarm-rate switch-off were compromised in 9.1\%, 8.0\% and 7.9\% of runs (up to 17\% in one institution), and naive learning in 96.1\%. Without an attacker, FOA's fleet false alarms (4.3\% averaged over the nine institutions) matched the static detector's (4.8\%) and the other protected rules' (3.7 to 4.1\%).
+\textbf{Nine more institutions.} CESNET covers 283 institutions. We repeated the experiment on every institution of the 1,000-address sample with at least 12 active addresses (nine, A to I; 12 or more ten-minute slots on at least 100 days and on 14 of the 28 calibration days), taking its 12 most active addresses as a fleet. Each fleet has its own calibration space, and victims are the addresses whose scanner traffic lies at least 1.3 alarm radii out (101 of the 108 addresses). Over 1,010 attacked runs per rule (5 held-out seeds, shares 20\% and 40\%), \textbf{FOA was never compromised in any institution} (Fig.~\ref{fig:cesnetmulti}), as was the WARDEN-style reserve, which here costs no more false alarms because CESNET's drift is mild. The RTTAD-style update, the DriftXpert-style gate and the alarm-rate switch-off were compromised in 9.1\%, 8.0\% and 7.9\% of runs (up to 17\% in one institution), and naive learning in 96.1\%. Without an attacker FOA's fleet false alarms (4.3\% averaged over the nine institutions) were below the static detector's (4.8\%) and level with the other protected rules' (3.7 to 4.1\%).
 
 \begin{figure}[t]
 \centering
@@ -1094,8 +1032,7 @@ The UNSW IoT attack data~\cite{unswattack} comes from a real gateway: per-minute
 devices from nine vendors in two fleets (7 and 5 weeks), with 234 labelled real attacks; only the poisoner is modelled. ARP
 spoofing, run against every device, is the target: its 100 packet/s run is held out and the
 slower runs are the poisoner's pool; eight devices meet the 1.3-radius rule. The static detector's false alarms rose from 0.6\% to 13\% in one fleet and reached 41\% in the other's
-first week. With the floor (Table~\ref{tab:unsw}), \textbf{FOA matched the static
-detector's false alarms} and \textbf{was never compromised by the boundary poisoner}; overall it lost fewer victims than the RTTAD-style update with the same floor, about as many as the switch-off, and more than the WARDEN-style reserve, both of which pay about 21\% false alarms. Core and mimicry attackers won against every
+opening week. With the floor (Table~\ref{tab:unsw}), \textbf{FOA raised fewer false alarms than the static detector} (12.8 against 14.1\%) and \textbf{was never compromised by the boundary poisoner}, which won 93.8\% of naive learning's runs; overall it lost fewer victims than the RTTAD-style update with the same floor, about as many as the switch-off, and more than the WARDEN-style reserve, both of which pay about 21\% false alarms. Core and mimicry attackers won against every
 rule in about a third of runs or more, and no rule followed the second fleet's abrupt early shift.
 
 \begin{table}[t]
@@ -1131,25 +1068,16 @@ with the Isolation Forest (2.6\,s per cycle for 1{,}000 devices) and 35\% with K
 state is 428 bytes per device in the C implementation, including the four tether references, and a proposal 68 bytes. Our gateway program computes the 115
 statistics from a capture or a live interface and runs FOA on them.
 
-\textbf{A four-device fleet.}\label{sec:scale4} We also ran the main attack on a simulated four-vendor fleet (strong shared drift, boundary poisoner on each device in turn). FOA was compromised in \FourCompFOA\ of runs against \FourCompAuto\ for
-the RTTAD-style update, and the other three devices kept \FourFPRAttFOA\ false alarms (RTTAD-style
-\FourFPRAttAuto, WARDEN-style \FourFPRAttFrozen). With only three peers, one poisoned peer bends the
-consensus of the others, and the Danmini camera, which drifts faster than the rest, then needs more than
-the consensus offers. With the agreement capped at 1, as in v2 as first frozen, it fell behind, its core
-emptied and it stopped learning, and the peers of an attacked device reached \FourFPRAttLamOne\ false alarms.
-Letting the agreement reach $\Lambda$ removes this.
-
-\textbf{Real boards.}\label{sec:hw} Three ESP8266 boards ran the rule in C, each with its own detector, exchanging proposals over ESP-NOW in place of gateway memory. \textbf{Cost.} The boards heard both neighbours in 88 to 100\% of cycles; the C code matched Python on 480 recorded cycles and rejected all 23{,}104 tampered frames. The proposal takes 21 to 24\,ms, the FOA step 1.2 to 1.9\,ms,
-signing 0.6\,ms and verifying two frames about 1\,ms: 25\,ms of each 7.8\,s cycle, about 10\,mJ of the 3\,J the board (382 to 391\,mW) draws per cycle (0.3\%). On the ESP32 FOA adds about 22\,KB of flash. These board runs used v1; the C code now implements the final rule and matches it in Python on 1{,}020 recorded cycles; board runs of the final rule, with an ESP32 gateway and five ESP8266 devices, are described below.
+\textbf{Three-board testbed (v1).}\label{sec:hw} Three ESP8266 boards ran v1 in C, each with its own detector, exchanging proposals over ESP-NOW. They heard both neighbours in 88 to 100\% of cycles; the C code matched Python on 480 recorded cycles and rejected all 23{,}104 tampered frames. The proposal took 21 to 24\,ms, the FOA step 1.2 to 1.9\,ms, signing 0.6\,ms and verifying two frames 1\,ms: 25\,ms of each 7.8\,s cycle, or 10\,mJ (0.3\%) of the 3\,J the board (382 to 391\,mW) draws per cycle. The C code now implements the final rule, matches Python on 1{,}020 recorded cycles and adds about 22\,kB of flash on the ESP32.
 
 \textbf{The collapse and the coverage floor.} When all three boards started together, every spread
 shrank to under 2\% of calibration within 20 minutes and false alarms reached about 90\%
 (Fig.~\ref{fig:hw}a); two boards restarted beside a collapsed one levelled off near 54\%
-(Fig.~\ref{fig:hw}b). On repetitive traffic the spread shrank freely but grew only with support, a ratchet simulation reproduced; the coverage floor fixed it without breaking Theorem~\ref{thm:contain} (no violation in 1{,}710 attacked runs) and corrected
+(Fig.~\ref{fig:hw}b). On repetitive traffic the spread shrank freely but grew only with support, a ratchet simulation reproduced; the coverage floor fixed it without breaking Theorem~\ref{thm:contain} (no violation in any attacked run; Section~\ref{sec:theory}) and corrected
 one of our claims (Table~\ref{tab:floor}): with the floor the RTTAD-style update reaches
 \FlAutoFStrongFPR\ false alarms under strong drift, the same as FOA's \FlFOAFStrongFPR, so FOA's lasting
 advantage is safety: \FlFOAFCompStrong\ compromised against \FlAutoFCompStrong, and never by the boundary
-attacker against \FlAutoFCompBound. The remaining board false alarms (25\%) came from calibration
+poisoner against \FlAutoFCompBound. The remaining board false alarms (25\%) came from calibration
 aliasing with the 200\,ms telemetry; uneven sampling gaps cut them to 1.5 to 1.7\%.
 
 \begin{figure}[t]
@@ -1164,7 +1092,7 @@ together and collapsed. (b) One board had already collapsed; the two restarted b
 \centering
 \caption{The coverage floor on held-out seeds: false alarms (\%) after moderate, strong and device-only
 drift (device-only: mean over all nine devices), and victims compromised (\%) with no drift, by the
-boundary attacker and by all attackers under strong drift}
+boundary poisoner and by all attackers under strong drift}
 \label{tab:floor}
 \scriptsize
 \setlength{\tabcolsep}{3pt}
@@ -1181,7 +1109,7 @@ FOA & 3.9 & 5.8 & 37.8 & 3.3 & \textbf{0.0} & \textbf{1.5} \\
 \end{table}
 
 \textbf{Attacks on the boards.} A laptop sent UDP attack traffic to node 1 in three runs of four rules (25-minute attacks, 7{,}041 board-cycles) and two sweeps of packet size and rate. \textbf{Every
-attack was detected within one cycle} (Fig.~\ref{fig:hwattack}, Table~\ref{tab:hwattack}), and \textbf{FOA's peers kept false alarms under 1\%}. One 80-byte packet every 3.3\,s was enough for 100\% alarms within two cycles. When all boards' telemetry periods halved at once, false alarms stuck near 99\%: all traffic fell outside the alarm radius, leaving nothing to learn.
+attack was detected within one cycle} (Fig.~\ref{fig:hwattack}, Table~\ref{tab:hwattack}), and \textbf{FOA kept the unattacked boards at 0.3 to 0.5\% false alarms}, against 6.0 to 7.9\% without peers or with the RTTAD-style update and 25 to 48\% for the CIoTA-style rule. One 80-byte packet every 3.3\,s was enough for 100\% alarms within two cycles. When all boards' telemetry periods halved at once, false alarms stuck near 99\%: all traffic fell outside the alarm radius, leaving nothing to learn.
 
 \begin{table}[t]
 \centering
@@ -1205,22 +1133,22 @@ CIoTA-style & 19 to 25\% & 25 to 48\% & 100\% \\
 \begin{figure}[t]
 \centering
 \includegraphics[width=0.72\columnwidth]{figures/fig_hw_attack.pdf}
-\caption{Attacks on the board testbed. (a) Alarms on the attacked board, one rule per line: all reach 100\% within the first cycle of the attack (shaded). (b) False alarms before the attack and on the unattacked boards, mean and range of three runs (lower is better).}
+\caption{Attacks on the board testbed. (a) Alarms on the attacked board, one rule per line: all reach 100\% within one cycle of the attack (shaded). (b) False alarms before the attack and on the unattacked boards, mean and range of three runs (lower is better).}
 \label{fig:hwattack}
 \end{figure}
 
 \begin{figure*}[!t]
 \centering
-\includegraphics[width=0.88\textwidth]{figures/fig_hw_poison.pdf}
-\caption{Slow poisoning on the boards (young arm, three blocks). (a) Alarms on the padded node 0, mean of three blocks, one line per rule: FOA and the peerless rule rise to 100\% while the RTTAD-style rule, the gate and FOA v1 stay near zero. (b) Alarms in the ramp (light) and the hold (dark), bars are the mean and dots the three blocks, with the probe verdict.}
+\includegraphics[width=0.72\textwidth]{figures/fig_hw_poison.pdf}
+\caption{Slow poisoning on the boards (young arm, three blocks). (a) Alarms on the padded node 0, mean of three blocks, one line per rule: FOA and FOA without peers rise to 100\% while the RTTAD-style rule, the gate and FOA v1 stay near zero. (b) Alarms in the ramp (light) and the hold (dark), bars are the mean and dots the three blocks, with the probe verdict.}
 \label{fig:hwpoison}
 \end{figure*}
 
-\textbf{Final rule on five boards.} An ESP32 gateway ran six rules side by side on five ESP8266 devices; each run is 480 cycles of 10\,s, with a gentle shared drift after the first 10 minutes. No frame was dropped, and each experiment was repeated in three blocks. In the three runs without an attack (Table~\ref{tab:hwfive}) FOA stayed within 0.5 points of the gate and of the rule without peers in every block, well below a detector that never adapts. Blocks differ for every rule (the radio environment was not controlled), and the gentle drift gives peers nothing to correct. Running six rules cost the gateway 7.8 to 7.9\,ms per cycle for five devices with FOA in the mix (4.3 to 4.5\,ms for the others), with at least 99.5\,KB of heap free. Offline replay of the logs reproduced block 1's alarm rates exactly for four rules and within 0.03 points (float rounding) for the other two, and in the freeze runs 88 to 89\% of the 2{,}880 rule-cycles exactly, the rest within 0.08.
+\textbf{Final rule on five boards.} An ESP32 gateway ran six rules side by side on five ESP8266 devices; each run is 480 cycles of 10\,s, with a gentle shared drift after 10 minutes. No frame was dropped, and each experiment was repeated in three blocks. In the three runs without an attack (Table~\ref{tab:hwfive}) FOA stayed within 0.5 points of the gate and of FOA without peers in every block, well below the static detector. The radio environment was not controlled, and the gentle drift gives peers nothing to correct. FOA took 7.8 to 7.9\,ms per cycle for five devices and each other rule 4.3 to 4.5\,ms, with at least 99.5\,kB of heap free. Offline replay of the logs reproduced block 1's alarm rates exactly for four rules and within 0.03 points for the other two, and 88 to 89\% of the freeze runs' 2{,}880 rule-cycles exactly, the rest within 0.08.
 
 \begin{table}[t]
 \centering
-\caption{Five boards, gentle shared drift, no attack: alarms in the last 30 minutes of each block (all boards)}
+\caption{Five boards, gentle shared drift, no attack: alarms in the last 30 minutes of each block (all boards). Gate: DriftXpert-style gate; Peers ignored: FOA without peers}
 \label{tab:hwfive}
 \scriptsize\setlength{\tabcolsep}{3pt}
 \begin{tabular}{@{}lcccccc@{}}
@@ -1234,14 +1162,14 @@ Block & Static & RTTAD-style & Gate & \textbf{FOA} & Peers ignored & FOA v1 \\
 \end{tabular}
 \end{table}
 
-\textbf{Floods of increasing strength.} In three runs (blocks 2 and 3 are retries) the laptop flooded node 0 five times for 2 minutes each: 145\,B packets at 1 and then 3 per second, 400\,B at 5, 800\,B at 20 and 1{,}400\,B at 200 per second, each level starting once the static detector had stayed under 10\% for three cycles (8 to 30 minutes after the previous flood). Table~\ref{tab:hwgraded} and Fig.~\ref{fig:hwgraded} give node 0's alarms; the analysis program, rerun on the logs, reproduced each run's result file exactly. \textbf{Every rule caught every flood in its first 10-second cycle} (45 to 65\% of that cycle's samples at the weakest level, 95 to 99.5\% at the others), and from the second level on every rule alarmed on 99.6 to 100\% of the flood. The weakest flood only doubles the 145\,B keep-alive stream node 0 already receives, and this is where the rules separate. \textbf{The RTTAD-style update learned it within about 80 seconds} in blocks 2 and 3 (20.5 and 33.7\% alarms) and FOA v1 did so in block 2 (52.7\%), \textbf{while FOA kept alarming} (67.9 and 84.0\%): its own channel reached 0.25 to 0.28\,$\rho$ within 20 seconds and then stopped at its tether width of 0.3\,$\rho$, so the tether limits how much of an attack FOA learns within minutes, as it does over the hour of a slow poisoning. In block 1 the flood sat further out and no adaptive rule moved (92.4 to 92.5\%). Block 3 also shows peers at work on hardware. In the hour before the flood the update without peers, which is the same as the RTTAD-style one when nothing is attacked, widened node 0's spread on normal traffic (to 1.06 of calibration at the flood's start), while FOA, whose four peers saw no such change, held it at 1.00, as the static detector does. FOA therefore met the flood with the static detector's boundary and alarmed on 84.0\% of it against 71.8\% without peers, with no extra false alarms before (1.1 against 1.0\%). In blocks 1 and 2 the widening had faded by the flood and the two matched.
+\textbf{Floods of increasing strength.} In three runs (blocks 2 and 3 are retries) the laptop flooded node 0 five times for 2 minutes each: 145\,B packets at 1 and then 3 per second, 400\,B at 5, 800\,B at 20 and 1{,}400\,B at 200 per second, each level starting once the static detector had stayed under 10\% for three cycles (8 to 30 minutes after the previous flood; Table~\ref{tab:hwgraded}, Fig.~\ref{fig:hwgraded}). Rerunning the analysis program on the logs reproduced each result file exactly. \textbf{Every rule caught every flood in its opening 10-second cycle} (45 to 65\% of that cycle's samples at the weakest level, 95 to 99.5\% at the others). The weakest flood only doubles node 0's 145\,B keep-alive stream, and there the rules separate: \textbf{the RTTAD-style update learned it within about 80 seconds} in blocks 2 and 3, as FOA v1 did in block 2, \textbf{while FOA kept alarming}. Its own channel reached 0.25 to 0.28\,$\rho$ within 20 seconds and stopped at its tether width of 0.3\,$\rho$: the tether limits what FOA learns of an attack within minutes, as it does over the hour of a slow poisoning. In block 1 the flood sat further out and no adaptive rule moved. \textbf{Block 3 shows the peers at work on hardware.} In the hour before the flood FOA without peers, which matches the RTTAD-style update while nothing is attacked, widened node 0's spread on normal traffic to 1.06 of calibration, while FOA, whose four peers saw no such change, held it at 1.00 like the static detector. FOA therefore met the flood with the static detector's boundary and caught 84.0\% of it against 71.8\% without peers and 33.7\% for the RTTAD-style update, with no extra false alarms before it (1.1 against 1.0\%). In blocks 1 and 2 the widening had faded by the flood.
 
-\textbf{Recovery after a flood is set by the features, not by the rules.} Recovery times are in Table~\ref{tab:hwgraded}; only the adaptive rules recovered from the 800\,B flood within 30 minutes, and none from the 1{,}400\,B flood. Node 0 itself sent 296 to 300 packets per minute before and after every flood, so the delay lies in the gateway's statistics: the slowest of the five decay rates has a half-life of 100\,s, and recomputed from the logged packets the spread of packet sizes sent to node 0, about 3\,B before the floods, was still 600, 200 and 73\,B ten, twenty and twenty-five minutes after the 1{,}400\,B flood. Every rule reads these statistics, so the static detector, which never adapts, recovers last. FOA did not move during the strong floods, since it learns only from accepted samples; it moved only in the tail, by about 0.17\,$\rho$ after the 800\,B flood, which is why it recovered from that flood while the static detector did not. FOA's alarms before the last two levels (at most 8.6\%) are this tail, not new false alarms. Node 3 fell silent in block 1, which alone lifts that block's unattacked boards for the last two levels; otherwise they averaged 1.6 to 6.4\% (one board 13.1\% under the gate). The gateway ran FOA at 6.3 to 7.3\,ms per cycle on average (8.7\,ms at most), the other rules at 4.0 to 4.3\,ms, with at least 89.1\,kB of heap free.
+\textbf{Recovery is set by the features, not by the rules.} Only the adaptive rules recovered from the 800\,B flood within 30 minutes, and none from the 1{,}400\,B flood (Table~\ref{tab:hwgraded}). Node 0 sent 296 to 300 packets per minute before and after every flood, so the delay lies in the gateway's statistics: the slowest decay rate has a half-life of 100\,s, and the spread of packet sizes sent to node 0, about 3\,B before the floods, was still 600, 200 and 73\,B ten, twenty and twenty-five minutes after the 1{,}400\,B flood. Every rule reads these statistics, so the static detector recovers last. FOA, which learns only from accepted samples, moved only in the tail of the 800\,B flood (about 0.17\,$\rho$), enough to recover where the static detector did not; its alarms before the last two levels (at most 8.6\%) are this tail, not new false alarms. The unattacked boards averaged 1.1 to 6.4\% (one board 13.1\% under the gate), apart from block 1's last two levels, which node 3 falling silent lifts. The gateway ran FOA at 6.3 to 7.3\,ms per cycle on average (8.7\,ms at most) and the other rules at 4.0 to 4.3\,ms, with at least 89.1\,kB of heap free.
 
 \begin{figure*}[!t]
 \centering
-\includegraphics[width=0.88\textwidth]{figures/fig_hw_graded.pdf}
-\caption{Floods of increasing strength on node 0 (shaded: 2 minutes each, size and rate above), three blocks: alarms on node 0 per 10-second cycle for five rules. Every rule alarms in the first cycle of every flood; in blocks 2 and 3 the RTTAD-style update learns the weakest flood while FOA keeps alarming.}
+\includegraphics[width=0.75\textwidth]{figures/fig_hw_graded.pdf}
+\caption{Floods of increasing strength on node 0 (shaded: 2 minutes each, size and rate above), three blocks: alarms on node 0 per 10-second cycle for five rules. Every rule alarms in the opening cycle of every flood; in blocks 2 and 3 the RTTAD-style update learns the weakest flood while FOA keeps alarming.}
 \label{fig:hwgraded}
 \end{figure*}
 
@@ -1275,7 +1203,7 @@ Block & Static & RTTAD-style & Gate & \textbf{FOA} & Peers ignored & FOA v1 \\
 \end{tabular}
 \end{table*}
 
-\textbf{How many devices one gateway holds.} A benchmark build of the gateway, without Wi-Fi, feeds the six rules dummy telemetry for 3, 5, 10 and 20 devices, three times each. Two blocks gave 16 usable rows (Table~\ref{tab:hwbench}). Time grows linearly with the number of devices. FOA's step takes 1.4 to 1.6\,ms per device per 10-second cycle, all six rules 0.7\% of the cycle at 10 devices, and the statistics 4\% of one core at 10 devices. The 5-device figure for FOA (7.3 to 7.7\,ms) agrees with the live runs (7.8\,ms in the drift runs, 6.3 to 7.3\,ms in the flood runs). Memory sets the limit. Setting up took 16.6, 15.3 and 14.3\,kB per device, and \textbf{20 devices failed to start in all six attempts}: they need about 286\,kB, and 255\,kB were free (189\,kB in the normal build with Wi-Fi). The ceiling for six rules lies between 10 and 20 devices. Most of the memory is the buffer that holds each device's 200 samples of a learning cycle (16 values each, 12.8\,kB), which all six rules share; FOA's own state is 428 bytes per device (Section~\ref{sec:scale}). Storing samples in 16 bits or shorter cycles would raise the ceiling (untested).
+\textbf{How many devices one gateway holds.} A benchmark build of the gateway, without Wi-Fi, feeds the six rules dummy telemetry for 3, 5, 10 and 20 devices, three times each. Two blocks gave 16 usable rows (Table~\ref{tab:hwbench}). FOA's step takes 1.4 to 1.6\,ms per device per 10-second cycle, all six rules 0.7\% of the cycle at 10 devices, and the statistics 4\% of one core at 10 devices. The 5-device figure for FOA (7.3 to 7.7\,ms) agrees with the live runs (7.8\,ms in the drift runs, 6.3 to 7.3\,ms in the flood runs). Memory sets the limit. Setting up took 16.6, 15.3 and 14.3\,kB per device, and \textbf{20 devices failed to start in all six attempts}: they need about 286\,kB, and 255\,kB were free (189\,kB in the normal build with Wi-Fi). Most of the memory is each device's 200-sample buffer (16 values each, 12.8\,kB), shared by all six rules; FOA's own state is 428 bytes per device. Storing samples in 16 bits or shorter cycles would raise the ceiling (untested).
 
 \begin{table}[t]
 \centering
@@ -1294,7 +1222,7 @@ Devices & After setup (kB) & Lowest (kB) & Sample & \textbf{FOA} & Six rules \\
 \end{tabular}
 \end{table}
 
-\textbf{Freeze decoys on the boards.} In three further runs the same drift was accompanied by 27 decoy bursts (270 packets) aimed at node 0 over 9 minutes, the board-level version of the freeze attack. The control is the same log with the decoys removed offline (its twin; 270, 265 and 270 of 270 packets), since independent runs differ in noise (FOA's node 0 alarms without attack: 0.0, 7.6 and 2.8\%). The decoys changed node 0's later alarms by \textbf{0.0 points for all six rules in all three blocks} (Table~\ref{tab:hwfreeze}, Fig.~\ref{fig:hwfreeze}). During the bursts node 0 alarmed on 22 to 42\% (FOA) and 43 to 55\% (static), but no rule carried that forward; the drift is too gentle to separate the rules, which is left to simulation.
+\textbf{Freeze decoys on the boards.} In three further runs the same drift was accompanied by 27 decoy bursts (270 packets) aimed at node 0 over 9 minutes (the freeze attack on the boards). The control is the same log with the decoys removed offline (its twin; 270, 265 and 270 of 270 packets; FOA's node 0 alarms without attack: 0.0, 7.6 and 2.8\%). The decoys changed node 0's later alarms by \textbf{0.0 points for all six rules in all three blocks} (Table~\ref{tab:hwfreeze}, Fig.~\ref{fig:hwfreeze}). During the bursts node 0 alarmed on 22 to 42\% (FOA) and 43 to 55\% (static), but no rule carried that forward; the drift is too gentle to separate the rules, which is left to simulation.
 
 \begin{table}[t]
 \centering
@@ -1324,12 +1252,34 @@ FOA v1 & 1.0 to 3.2\% & 1.0 to 3.2\% & 0.0 points \\
 
 \begin{figure*}[!t]
 \centering
-\includegraphics[width=0.88\textwidth]{figures/fig_hw_poison_old.pdf}
+\includegraphics[width=0.72\textwidth]{figures/fig_hw_poison_old.pdf}
 \caption{Slow poisoning on the boards (old arm, three blocks). (a) Alarms on node 0: one line per block for FOA (red where the probe found it compromised), mean of three blocks for the other rules. (b) Alarms in the ramp (light) and the hold (dark), bars are the mean and dots the three blocks, with the number of blocks in which the probe found the rule compromised.}
 \label{fig:hwpoisonold}
 \end{figure*}
 
-\textbf{Slow poisoning on the boards.} In three runs (young arm, blocks 1 to 3) node 0 played an infected device: 27 minutes after learning it began padding its own telemetry, growing it by 5\,B per minute to 200\,B above its normal 123\,B (the gateway measured +200.2\,B at 5.01, 4.99 and 4.99\,B per minute), and held that level for an hour. Fig.~\ref{fig:hwpoison} and Table~\ref{tab:hwpoison} give node 0's alarms and the offline probe, which replays the log with extra bytes added to node 0's packets and asks whether the detector still alarms. A rule is compromised when it hides an extra 300\,B per packet. In all three blocks \textbf{FOA kept alarming} and \textbf{was not compromised}, whereas the RTTAD-style rule, the gate and FOA v1 adapted to the padding and were compromised in all three, the probe first going unseen about 41 minutes after the padding began. Adapting costs a slower start than the static detector's (Table~\ref{tab:hwpoison}). FOA without peers was also not compromised, so these runs show the effect of the tethered budgets, which v1 lacks, not a gain from peers. The unattacked boards stayed at 1.0 to 2.0\% alarms under every rule (FOA 1.3, 1.8 and 1.7\%).
+\begin{table*}[t]
+\centering
+\caption{Failure cases of FOA (held-out seeds): why it fails, the component responsible, mitigations and whether they were tested, and what remains. Comp.: victims compromised; FA: false alarms}
+\label{tab:fail}
+\scriptsize\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{2.6cm}>{\raggedright\arraybackslash}p{5.3cm}>{\raggedright\arraybackslash}p{2.0cm}>{\raggedright\arraybackslash}p{4.2cm}>{\raggedright\arraybackslash}p{2.9cm}@{}}
+\toprule
+Case & Why FOA fails & Component & Mitigation (untested if marked) & What remains \\
+\midrule
+Device-only drift (\AblIdioFOAFPR\ FA, Table~\ref{tab:liveness}) & The cost sits on two devices drifting over about 1.1 radii, which stall at 100\% FA; without shared drift peers add no common step & Residual rate $B$; accepted-only learning & $B=0.04$: 3\% FA but 48\% comp.; 2 or 3 other-vendor peers: 13.6\% (Table~\ref{tab:ablation}; held-out, not adopted) & Large own drift is lost for good; recovery from a stall untested \\
+Infected device, share 0.5 to 0.9 (E16, 36.4\% comp.) & Poison holds the core and its median, so $R$ moves at the full rate $B$: boundary 0\%, core 38.9\%, mimicry 70.4\%; losses track the margin (Spearman $-0.93$, 7 victims) & Residual channel & Width 0.1 (v2): 32.9\%; oracle labels: 5.2\% at 41\% victim FA; smaller $B$ untested & Targets within about 3 radii reachable in 200 cycles \\
+Mimicry (E3, E16) & Shifted copies of the device's own cloud lie in the core: device-only drift by construction & Core-only learning, rate $B$ & Adaptive variants at share 0.3: 0 of 30 (Table~\ref{tab:ablation}); oracle labels: 0\% & At majority share, indistinguishable without labels \\
+Honest traffic leaves the alarm radius (own drift; UNSW fleet B) & No core, no proposal, $\lambda\to0$; in UNSW fleet B every rule, static included, stayed over 50\% FA for 42 two-hour cycles & Accepted-only learning & None removes it; a larger $B$ costs safety & Stall until the traffic returns \\
+Aimed peers and a poisoner (E6b, $f=3$) & Three of seven peers bend the median and the poisoner supplies the motion $\lambda$ passes on; only the smallest-margin victim fell (10 of 10 seeds) & Aggregator, agreement $\lambda$ & Krum: 0\% at 0.7\% fleet FA (held-out, not adopted) & Small-margin victims; Krum assumes $f\le2$ \\
+Byzantine majority (E6b, $f=4$) & No compromise, but the common step shuts: 31\% fleet FA, two victims at 100\% & Common channel & Every aggregator: 25 to 31\% FA & Honest-size frames untested \\
+Fleet-wide abrupt change, or a campaign copying one & Reasoned: a same-direction campaign looks like shared drift; an abrupt change empties every core, so all peers abstain & Common channel, rate $B^c$ & Vendor diversity: 0\% in E13 with every peer infected; lower $B^c$ untested & Untested; speed capped by Theorem~\ref{thm:contain} \\
+Incomplete visibility (silent or few peers) & Safe at every loss rate; 90\% silent: 26.5\% fleet FA; no peers: 39.8\% & Peer count $K_{\mathrm{eff}}$ & 2 or 3 other-vendor peers suffice; same-model peers only: 28 to 34\% FA & Selective jamming untested \\
+Older device on the boards (1 of 3) & A margin about 15\% smaller; the own channel moved at its budgeted speed and reached the padding & Rate $B$ against the margin & Untested: margin not varied & Three runs cannot test the rate \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\textbf{Slow poisoning on the boards.} In three runs (young arm, blocks 1 to 3) node 0 played an infected device: 27 minutes after learning it began padding its own telemetry, growing it by 5\,B per minute to 200\,B above its normal 123\,B (the gateway measured +200.2\,B at 5.01, 4.99 and 4.99\,B per minute), and held that level for an hour. Fig.~\ref{fig:hwpoison} and Table~\ref{tab:hwpoison} give node 0's alarms and the offline probe, which replays the log with extra bytes added to node 0's packets and asks whether the detector still alarms. A rule is compromised when it hides an extra 300\,B per packet. In all three blocks \textbf{FOA kept alarming} and \textbf{was not compromised}, whereas the RTTAD-style rule, the gate and FOA v1 adapted to the padding and were compromised in all three, the probe going unseen from about 41 minutes after the padding began. During the ramp FOA already alarmed on 19.8 to 21.8\% of node 0's samples, while the three rules it beat stayed under 2.5\%. FOA without peers also held, so the tethered budgets, which v1 lacks, did this, not the peers. The unattacked boards stayed at 1.0 to 2.0\% alarms under every rule (FOA 1.3, 1.8 and 1.7\%).
 
 
 
@@ -1352,9 +1302,7 @@ FOA v1 & 1.1 to 2.0\% & 1.2 to 1.8\% & 1.2 to 1.8\% & 3 of 3 \\
 \end{tabular}
 \end{table}
 
-\textbf{Older devices.} We repeated the poisoning with the padding starting 87 minutes after learning began instead of 27 (old arm, three blocks; block 1 is the second attempt at that block). Node 0 grew its telemetry by 5.0\,B per minute to +200.5, +200.6 and +201.0\,B and held it for an hour; no serial line was dropped. \textbf{FOA was compromised in one of the three blocks} (Fig.~\ref{fig:hwpoisonold}, Table~\ref{tab:hwpoisonold}): blocks 2 and 3 behaved as in the young arm, while in block 1 the probe first missed the padding 41 minutes after it began, as for the RTTAD-style rule, the gate and FOA v1 in all three blocks. The rule without peers matched FOA in every block, and the unattacked boards stayed at 1.2 to 2.7\% under every rule. Simulation (Table~\ref{tab:age}) predicts fewer losses (\AgeFOACompNoneOld), though three runs cannot tell whether the rates differ. In the replayed logs FOA's own channel moved at its budgeted speed in every block (0.83 to 0.85\,$\rho$ after 20 minutes, 0.004 to 0.006\,$\rho$ per cycle); what differed was the margin. Block 1's calibration had seen more noise (static false alarms 0.8\% against 3.8 and 2.7\%), so its boundary sat further out. In blocks 2 and 3 alarms passed 50\% after about 27 minutes, the proposal emptied, the channel stopped at 0.95 and 0.99\,$\rho$ and alarms stayed at 100\%. In block 1 alarms peaked near 50\% at minute 37 and averaged 16.5\% over the last third of the ramp, so the channel kept moving (1.4\,$\rho$ when the hold began, 2.1\,$\rho$ at the end) and the detector absorbed the padding (alarms 7.7\% in the hold's first 20 minutes, 1.6\% after). A margin about 15\% smaller turned a held run into a lost one, as Corollary~\ref{cor:ttc} predicts: the tethers delay a poisoner for a time that grows with the margin. We did not vary the margin on the boards to test this reading.
-
-The static detector held because it never adapts (padding left its boundary after 9 to 10 minutes), at the cost of alarming on every benign drift (Table~\ref{tab:hwfive}).
+\textbf{Older devices.} We repeated the poisoning with the padding starting 87 minutes after learning began instead of 27 (old arm, three blocks; block 1 is the second attempt at that block); node 0 grew its telemetry by 5.0\,B per minute to +200.5, +200.6 and +201.0\,B and held it for an hour, and no serial line was dropped. \textbf{FOA was compromised in one of three blocks, against all three for the RTTAD-style rule, the gate and FOA v1} (Fig.~\ref{fig:hwpoisonold}, Table~\ref{tab:hwpoisonold}); in block 1 the probe missed the padding from minute 41, as for those rules in every block. FOA without peers matched FOA in every block, and the unattacked boards stayed at 1.2 to 2.7\%. Simulation predicts fewer losses (\AgeFOACompNoneOld; Table~\ref{tab:age}), though three runs cannot tell the rates apart. In the replayed logs FOA's own channel moved at its budgeted speed in every block (0.83 to 0.85\,$\rho$ after 20 minutes, 0.004 to 0.006\,$\rho$ per cycle); the margin differed. Block 1's calibration had seen more noise (static false alarms 0.8\% against 3.8 and 2.7\%), so its boundary sat further out. In blocks 2 and 3 alarms passed 50\% after about 27 minutes, the proposal emptied, the channel stopped at 0.95 and 0.99\,$\rho$ and alarms stayed at 100\%. In block 1 alarms peaked near 50\% at minute 37 and averaged 16.5\% over the ramp's last third, so the channel kept moving (1.4\,$\rho$ when the hold began, 2.1\,$\rho$ at the end) and absorbed the padding (alarms 7.7\% in the hold's opening 20 minutes, 1.6\% after). A margin about 15\% smaller turned a held run into a lost one, as Corollary~\ref{cor:ttc} predicts: the tethers delay a poisoner for a time that grows with the margin. We did not vary the margin on the boards. The static detector held because it never adapts, at four to five times the adaptive rules' false alarms under the gentle drift (Table~\ref{tab:hwfive}).
 
 
 
@@ -1377,10 +1325,13 @@ FOA v1 & 1.1 to 4.6\% & 1.2 to 3.6\% & 1.6 to 3.3\% & 3 of 3 \\
 \end{tabular}
 \end{table}
 
+\subsection{Failure Cases}\label{sec:fail}
+Table~\ref{tab:fail} lists the cases in which FOA loses a device or raises many false alarms, with the mechanism read from per-run held-out results. Most share one cause: FOA follows change that only one device sees at rate $B$, and only from accepted samples, so it cannot tell such change from poisoning (Proposition~\ref{prop:frontier}). This costs liveness when honest traffic moves faster than $B$ allows, and lets an infected device that holds most of its traffic walk its detector toward targets within about three alarm radii in a 200-cycle attack (Corollary~\ref{cor:ttc}); which victims fall follows their margin. The second cause is the common channel, which trusts cross-vendor agreement. Untested rows are reasoned from Theorems~\ref{thm:contain} and~\ref{thm:byz}.
+
+\FloatBarrier
 \section{Conclusion and Future Work}\label{sec:concl}
-\label{sec:discussion}FOA bounds how far any attacker can move a detector in any window, whatever the number of compromised peers and the device's age (Theorem~\ref{thm:contain}). With that bound it was compromised in \FOAComp\ of runs against 36 to 43\% for the 2026 update rules and CIoTA at the same false alarms, was never beaten by the boundary poisoner on N-BaIoT, CESNET or UNSW, and costs 1.4 to 1.6\,ms per device per 10-second cycle on an ESP32 gateway; all four hypotheses held (Sections~\ref{sec:live} to~\ref{sec:hw}). It is not best everywhere: with no drift BALANCE lost fewer victims (3.5\% against 4.2\%), device-only drift costs FOA \AblIdioFOAFPR\ false alarms, and with compromised peers plus a traffic poisoner (E6b) Krum in place of the geometric median did better.
-\textbf{Limitations.} On N-BaIoT the fleet's concurrency, drift and poison are synthetic; CESNET and UNSW supply real drift, and UNSW real attacks, but the poisoner is modelled. Compromised peers that aim their proposals at a victim while a poisoner works on its traffic still win in some runs; the evasion bound is
-proved for the centroid detector only, and with the Isolation Forest FOA is no better than the single-device rule; FOA loses a device with large drift of its own; an infected device holding most of its traffic still wins with the core and mimicry poisoners; decoys cost one device its detection of one attack; the rule can stall a device whose traffic leaves its alarm radius entirely; and no rule follows an abrupt shift that moves all traffic outside the alarm radius. On the boards FOA lost an older device in one of three runs, every rule was slow to clear alarms after a strong flood, and one ESP32 running six rules held 10 devices but not 20. \textbf{Future work:} more older-device board runs, a smaller sample buffer, proposals exchanged between gateways, and recovery after abrupt fleet-wide change.
+\label{sec:discussion}FOA bounds how far any attacker can move a detector in any window, whatever the number of compromised peers and the device's age (Theorem~\ref{thm:contain}). Under that bound it was compromised in \FOAComp\ of runs against 43\% for the RTTAD-style and DriftXpert-style updates at the same false alarms (36\% for the WARDEN-style reserve, at 21.6\%), was never beaten by the boundary poisoner alone with the centroid detector on N-BaIoT, CESNET or UNSW, was compromised least by every poisoner when wrapping a Kitsune autoencoder ensemble (13.3\% against 28.6 to 40.0\%), and costs 1.4 to 1.6\,ms per device per 10-second cycle on an ESP32 gateway, where its peers kept a victim's boundary from widening on normal traffic (84.0\% of a weak flood caught against 71.8\% without peers). H1 to H3 held; H4 held for botnets and decoys and in part for an infected device poisoning itself (36\% against 94\%). It is not best everywhere: with no drift BALANCE and two of our baselines lost slightly fewer victims (3.5\% or less against 4.2\%), device-only drift costs FOA \AblIdioFOAFPR\ false alarms, and with compromised peers plus a traffic poisoner Krum did better than the geometric median (Table~\ref{tab:fail}).
+\textbf{Limitations} beyond Table~\ref{tab:fail}: on N-BaIoT the fleet's concurrency, drift and poison are synthetic; CESNET and UNSW supply real drift and UNSW real attacks, but the poisoner is modelled; the evasion bound is proved for the centroid detector only, and with the Isolation Forest FOA is no better than the RTTAD-style update; on the boards every rule was slow to clear alarms after a strong flood, and one ESP32 running six rules held 10 devices but not 20. \textbf{Future work:} more older-device board runs, a smaller sample buffer, proposals exchanged between gateways, Krum as the aggregator, and recovery after a stall or an abrupt fleet-wide change.
 
 \section*{Artifacts and Acknowledgment}
 The simulator, experiments, gateway program, logs and firmware with its equivalence tests are in the public repository \url{https://github.com/IOT-snu/foa-fleet-orthogonal-adaptation} (see its \texttt{README.md}). We thank Dr.~Karnish Nasrin Ahmed Tapadar for guidance in CSD457.
