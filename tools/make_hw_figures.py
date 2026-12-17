@@ -23,7 +23,7 @@ def load(run, name):
 
 
 OLD_RUNS = ("poison_old_b1_retry2", "poison_old_b2", "poison_old_b3")   # block 1 is the second attempt at that block
-GRADED_RUNS = ("detect_graded_b1", "detect_graded_b2_retry2")             # block 2 is the second retry; no block 3
+GRADED_RUNS = ("detect_graded_b1", "detect_graded_b2_retry2", "detect_graded_b3_retry2")  # blocks 2 and 3 are retries
 
 
 def node0_trace(run, victim=0):
@@ -121,8 +121,8 @@ def poison_old():
 
 def graded():
     """Graded floods on node 0 (five levels, 2 min each, next level once the static rule is back under 10%)."""
-    fig, axes = plt.subplots(2, 1, figsize=(7.4, 4.5), sharex=True)
-    for ax, run, blk in zip(axes, GRADED_RUNS, (1, 2)):
+    fig, axes = plt.subplots(3, 1, figsize=(7.4, 6.2), sharex=True)
+    for ax, run, blk in zip(axes, GRADED_RUNS, (1, 2, 3)):
         res = load(run, "result_graded.json")
         t0 = res["levels"][0]["t0"]
         tr = node0_trace(run)
@@ -136,7 +136,7 @@ def graded():
             ax.axvspan(a, b, color="#c0392b", alpha=0.18, lw=0)
             ax.text((a + b) / 2, 106, f"{lv['size']} B\n{lv['rate']:g}/s", ha="center", va="bottom", fontsize=6.5, color=INK2)
         ax.set_ylim(-3, 122); ax.set_yticks([0, 25, 50, 75, 100]); ax.set_ylabel("alarms on node 0 (%)")
-        ax.set_title(f"({'ab'[blk - 1]}) Block {blk}", loc="left", fontsize=8.5)
+        ax.set_title(f"({'abc'[blk - 1]}) Block {blk}", loc="left", fontsize=8.5)
     axes[-1].set_xlabel("minutes since the first flood began")
     h, l = axes[0].get_legend_handles_labels()
     fig.legend(h, l, loc="upper center", ncol=5, fontsize=7, frameon=False)
