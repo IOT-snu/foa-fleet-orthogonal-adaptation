@@ -483,7 +483,7 @@ def main():
             run_cesnet(min(a.seeds, 5), a.jobs)
             continue
         tasks = grid(e, a.seeds, a.quick)
-        only = os.environ.get("FOA_ONLY")          # patch run: only these policies (merge with merge_patch.py)
+        only = os.environ.get("FOA_ONLY")          # patch run: only these policies (merged with archive/legacy/foa_result_patching/merge_patch.py)
         if only:
             keep = set(only.split(","))
             tasks = [dict(t, policies=[p for p in t["policies"] if p in keep]) for t in tasks]

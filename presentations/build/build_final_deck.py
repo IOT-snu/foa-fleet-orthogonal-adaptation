@@ -134,7 +134,7 @@ class Slide:
 
 def spread_series():
     out = []
-    for path in ("experiments/hardware/IDLE4/COM10.log", "experiments/hardware/nowifi/COM10.log"):
+    for path in ("experiments/hardware/IDLE4/COM10.log", "archive/legacy/testbed_v1_analysis/nowifi/COM10.log"):
         rows = []
         for l in open(os.path.join(ROOT, path), errors="replace"):
             ts, _, r = l.partition(" "); v = r.strip().split(",")

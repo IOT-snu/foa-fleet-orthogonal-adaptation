@@ -110,11 +110,13 @@ More in [`experiments/foa/figures_floor/`](experiments/foa/figures_floor) (liven
 │   │   ├── tests/               #   43 unit tests
 │   │   ├── results_floor/       #   FINAL results (CSV / TXT / JSON summaries)
 │   │   ├── results_floor_v1/    #   ablation: FOA v1 (budgets grow with age)
-│   │   ├── results_floor_v2lam1/#   ablation: v2 as first frozen
+│   │   ├── results/             #   runs without the coverage floor (Figs. compare, frog)
+│   │   ├── results_aggr/        #   peer aggregator comparison (Krum, median, FLTrust...)
 │   │   └── figures_floor/       #   final figures (PDF + PNG)
 │   ├── hardware/
-│   │   ├── gw_logs/             #   ESP32-gateway runs (raw serial logs)
-│   │   └── board_logs_v1/       #   ESP8266 board runs (gzip-compressed serial logs)
+│   │   ├── gw_logs/five_node_v2/#   ESP32-gateway runs, one zip per run (five boards)
+│   │   ├── board_logs_v1/       #   three-board testbed runs (gzip-compressed serial logs)
+│   │   └── IDLE4, energy1, attacks/ # testbed idle, energy and attack logs
 │   └── get_nbaiot.py            # dataset download
 ├── firmware/
 │   ├── esp32_gateway/           # gateway: one detector per device, six rules side by side
@@ -122,10 +124,10 @@ More in [`experiments/foa/figures_floor/`](experiments/foa/figures_floor) (liven
 │   ├── laptop/                  # gw_experiment.py (one command per run), analysis, traffic
 │   ├── build_guide/             # wiring and build guide
 │   └── host_test.c              # C ↔ Python equivalence test on recorded vectors
-├── docs/                        # hardware guide (5 boards), baselines write-up, circuit, photos
+├── docs/                        # hardware guide (5 boards), run_guides/ (one per board experiment), circuit, photos
 ├── tools/                       # number and figure generators for the report
 ├── presentations/               # slide decks (+ the script that builds the final deck)
-└── archive/                     # earlier explorations, earlier editions, early research notes
+└── archive/                     # earlier work, not needed to reproduce the paper (legacy/ holds superseded runs and scripts)
 ```
 
 ##  Reproduce
@@ -140,6 +142,18 @@ OMP_NUM_THREADS=1 FOA_FLOOR=1 python3 newbase_run.py E3 E16 E2 E1     # 2024 bas
 FOA_FLOOR=1 python3 figures.py                      # figures → figures_floor/
 cd ../.. && FOA_RESULTS=experiments/foa/results_floor python3 tools/make_numbers.py   # every number in the report
 ```
+
+### Where each figure of the report comes from
+
+| Figure(s) | Script | Data |
+|---|---|---|
+| headline, liveness, freeze, age, crossvendor, monoculture, gossip, theory, cesnet, cesnet_multi | `experiments/foa/figures.py` (`FOA_FLOOR=1`) | `experiments/foa/results_floor/` |
+| compare, frog | `tools/make_full_figs.py` | `experiments/foa/results/` |
+| hw_collapse, hw_attack | `tools/make_testbed_figs.py` | `experiments/hardware/IDLE4`, `energy1`, `attacks/` |
+| hw_poison, hw_poison_old, hw_freeze, hw_graded | `tools/make_gateway_figs.py` | `experiments/hardware/gw_logs/five_node_v2/*.zip` |
+
+Numbers in the text are macros written by `tools/make_numbers.py` and `tools/sync_macros.py`; board results are recomputed from a run's zip with `python3 firmware/laptop/gw_analyze.py run <unzipped folder>`.
+
 
 Firmware equivalence (C core against the Python rule):
 

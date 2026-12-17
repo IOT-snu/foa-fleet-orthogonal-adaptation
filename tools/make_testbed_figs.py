@@ -1,6 +1,6 @@
 """
 Hardware figures for the paper, in the shared visual system. Run from the repo root:
-  python3 tools/make_hw_figs.py
+  python3 tools/make_testbed_figs.py
 fig_hw_collapse.pdf : the two first testbed runs (spread collapse), from experiments/hardware/{IDLE4,energy1}
 fig_hw_attack.pdf   : the board attacks of 28-29 Nov, from experiments/hardware/attacks/cycles.csv
 """

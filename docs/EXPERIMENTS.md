@@ -34,15 +34,14 @@ Final results: `experiments/foa/results_floor/` (CSV, with TXT summaries), final
 | new baselines | MedBN, Adaptive-NAD, Mateen, BALANCE, rows `medbn`, `anad`, `mateen_*`, `balance` inside E1, E2, E3, E6b, E10, E13, E16 | same files | `fig_compare` | V-D |
 
 Rule names in the CSVs: `foa` is the final FOA v2; `foa_v1` (budgets grow with age) and `foa_lam1` (v2 as first
-frozen) are kept as ablations in `results_floor_v1/` and `results_floor_v2lam1/`; `auto` is the RTTAD-style update,
+frozen) are kept as ablations in `results_floor_v1/` and, for v2 as first frozen, the `foa_lam1` rows of `results_floor/`; `auto` is the RTTAD-style update,
 `or` the DriftXpert-style gate, `frozen` the WARDEN-style reserve, `kl` the alarm-rate switch-off.
 
 ## Hardware
 
 | Run | Where | What |
 |---|---|---|
-| ESP8266 boards, v1 firmware: idle, no Wi-Fi, energy, attacks, three-night comparisons | `experiments/hardware/` (`IDLE4`, `nowifi`, `energy1`, `attacks`), `board_logs_v1/` (gzip) | cost, power and attack tests on three boards |
-| ESP32 gateway with three boards (first gateway runs) | `experiments/hardware/gw_logs/exp1_run*`, `exp3_run*`, `exp2_pilot_retry1`, `normal_telemetry_20261214_01` | detection, freeze and poisoning pilots that exposed the faults fixed in v2 |
+| ESP8266 boards, v1 firmware: idle, no Wi-Fi, energy, attacks, three-night comparisons | `experiments/hardware/` (`IDLE4`, `energy1`, `attacks`), `board_logs_v1/` (gzip) | cost, power and attack tests on three boards |
 | ESP32 gateway with five boards, final firmware | `experiments/hardware/gw_logs/` (added as runs complete) | the five experiments of the hardware guide, three blocks each |
 
 Run folders follow `<kind>_b<block>`; every log line is timestamped, and `gw_replay` reproduces any run offline.

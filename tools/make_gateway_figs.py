@@ -1,6 +1,6 @@
 """Figures for the five-board gateway runs (experiment 2 poisoning, experiment 3 freeze) from the zipped run folders.
 
-    python tools/make_hw_figures.py            # writes report/figures/fig_hw_poison.pdf, fig_hw_poison_old.pdf, fig_hw_freeze.pdf
+    python tools/make_gateway_figs.py            # writes report/figures/fig_hw_poison.pdf, fig_hw_poison_old.pdf, fig_hw_freeze.pdf, fig_hw_graded.pdf
                                                # and fig_hw_graded.pdf
 """
 import io, json, os, sys, zipfile
