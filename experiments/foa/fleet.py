@@ -110,6 +110,10 @@ POLICIES = {
     "toa": P("toa", mode="toa"),
     "ciota": P("ciota", mode="ciota", peers="same", agg="cwmed"),
     "foa": P("foa", mode="foa"),
+    # peer aggregator ablation: the same FOA update with the geometric median replaced (tethers, abstention, agreement unchanged)
+    "foa_krum": P("foa_krum", mode="foa", agg="krum"),
+    "foa_trim": P("foa_trim", mode="foa", agg="trimmed"),
+    "foa_fltrust": P("foa_fltrust", mode="foa", agg="fltrust"),
     "foa_v1": P("foa_v1", mode="foa", tether=False, lam_max=1.0, cs_grow=True, B0=0.1),   # v1 exactly as first specified
     # 2024-2026 baselines, re-implemented on the same detector state (docs/new_baselines.md)
     "medbn": P("medbn", mode="medbn"),

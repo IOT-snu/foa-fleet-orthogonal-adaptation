@@ -133,7 +133,7 @@ def foa_step(st, pol, rho, tj, dmu, dls, peer_dmu, peer_dls, own_along=0.0, own_
         st.Csref = st.Csref + shrink(st.Cs - st.Csref, pol.Bcs)
     if K >= pol.k_min:
         M = np.asarray(peer_dmu, dtype=np.float64); S = np.asarray(peer_dls, dtype=np.float64)
-        m = aggregate(M, pol.agg)
+        m = aggregate(M, pol.agg, root=np.asarray(dmu))
         ms = float(np.median(S))
         sig = float(np.median(np.linalg.norm(M - m, axis=1))) / np.sqrt(K)
         sig_s = 1.25 * 1.4826 * float(np.median(np.abs(S - ms))) / np.sqrt(K)
