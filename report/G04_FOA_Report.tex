@@ -785,6 +785,37 @@ Per attacker (Fig.~\ref{fig:compare}), only naive learning is lower under mimicr
 \caption{Compromised runs (\%) per rule, coverage floor for every rule (lower is better). Drift: 840 runs per rule. Botnet: 2 of 3 same-model cameras infected. Missing bars: not run; CIoTA-style equals the RTTAD-style update under drift.}\label{fig:compare}
 \end{figure}
 
+\subsection{Ablation of FOA's Components}\label{sec:ablation}
+We removed or replaced one component at a time (Table~\ref{tab:ablation}; nine-device fleet, strong shared drift, victims 0, 4 and 8, held-out seeds 2 to 11, 30 runs per cell, the final rule's settings otherwise). Two tests were run for every variant: a boundary poisoner holding 30\% of the victim's traffic, and an attacker-free run in which the victim alone drifts strongly (a static detector raises about 59\% false alarms on it). \textbf{Each of FOA's two channels is needed for one of the two goals.} Applying the device-only residual in full, with no budget, handed every attack to the poisoner (100\% compromised); every variant that kept the tethered residual was never compromised. Removing the peers, or the agreement weight that decides how much of the peers' change a device takes, kept the victims safe but left the fleet unable to follow the shared drift: 39.8\% and 6.9\% fleet false alarms against FOA's 0.5\%. Discarding the residual instead, so that a device follows only what its peers share (the CIoTA-style choice), raised fleet false alarms to 6.4 to 10.2\%. The agreement cap matters against adaptive attackers: with the cap at 1, as in v2 when first frozen, aligned, mimicry and multi-direction attackers won 16.7 to 26.7\% of runs, against 0 to 3.3\% for FOA and 33.3\% for the RTTAD-style update. The aggregator, the significance weight, the common budget and the spread width did not change these outcomes here; the mean, which here even let the drifting victim follow, gives way once peers are compromised (Section~\ref{sec:aggr}). The victim's own drift is the case FOA gives up by design (Proposition~\ref{prop:frontier}): FOA still alarmed on 54.8\% of that victim's tail, and choosing two or three peers from other vendors instead of all of them lowered this to 13.6\%. We did not adopt that setting, since it was found on held-out seeds. On the boards the same split shows: FOA v1, whose residual budget grows with age, was compromised in every young-device poisoning run while FOA was not (Section~\ref{sec:hw}).
+
+\begin{table}[t]
+\centering
+\caption{Ablation (nine devices, strong shared drift, held-out seeds, 30 runs per cell): runs compromised by a boundary poisoner at share 0.3, fleet false alarms in the attack runs, and fleet and victim false alarms when the victim alone drifts, with no attacker}
+\label{tab:ablation}
+\scriptsize\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+Variant & Comp. & Fleet FA & Fleet FA, & Victim FA, \\
+ & & (attack) & own drift & own drift \\
+\midrule
+\textbf{FOA (final)} & \textbf{0\%} & \textbf{0.5\%} & \textbf{0.5\%} & \textbf{54.8\%} \\
+Residual applied in full & 100\% & 0.5\% & 0.5\% & 0.5\% \\
+Residual discarded (CIoTA-style) & 0\% & 10.2\% & 6.4\% & 72.3\% \\
+No peers & 0\% & 39.8\% & 39.8\% & 100\% \\
+No agreement weight & 0\% & 7.3\% & 6.9\% & 100\% \\
+Agreement from the mean & 0\% & 8.8\% & 8.8\% & 96.6\% \\
+Agreement capped at 1 & 0\% & 0.5\% & 0.5\% & 100\% \\
+Mean / coordinate median & 0\% & 0.5\% & 0.5\% & 0.5 / 25.9\% \\
+No significance weight & 0\% & 0.5\% & 0.5\% & 54.5\% \\
+No common budget & 0\% & 0.5\% & 0.5\% & 54.8\% \\
+One joint residual budget & 0\% & 0.6\% & 0.5\% & 33.4\% \\
+Wider spread tether & 0\% & 0.5\% & 0.5\% & 48.7\% \\
+All peers / 3 random & 0\% & 0.5 / 0.8\% & 0.5\% & 44.4 / 14.1\% \\
+2 / 3 / 5 other-vendor peers & 0\% & 0.5\% & 0.5\% & 13.6 / 13.6 / 22.3\% \\
+\bottomrule
+\end{tabular}
+\end{table}
+
 \subsection{Attack Start Versus Device Age}\label{sec:age}
 Every other simulated attack starts at cycle 40, when the device is young, but v1's budgets grew with age, so a device that had learned quietly for hours held headroom an attacker could spend at once. Each run walks the same streams over
 640 cycles and starts the same 200-cycle attack (the three poisoners, shares 0.1 to 0.4, every victim)
